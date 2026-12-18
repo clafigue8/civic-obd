@@ -19,6 +19,10 @@ Abrir: https://clafigue8.github.io/civic-obd/
 - `firmware/reversa/` — sensores de reversa (4 × JSN-SR04T, buzzer, BLE).
 - `firmware/obd_simulador/` — el ESP32 se hace pasar por un adaptador ELM327 BLE ("OBD-SIM") para probar el panel sin el carro. El botón BOOT cambia la falla simulada.
 
+## Licencia
+
+© 2026 Claudia I. Figueroa. Este proyecto es software libre bajo la licencia [GNU GPL v3](LICENSE): puedes usarlo, modificarlo y compartirlo, siempre que mantengas el crédito a la autora y publiques tu versión con la misma licencia.
+
 ---
 
 <a id="english"></a>
@@ -40,3 +44,7 @@ Web Bluetooth works in Chrome (Android, Windows, macOS) and in the Bluefy browse
 
 - `firmware/reversa/`: parking sensors (4 × JSN-SR04T, buzzer, BLE).
 - `firmware/obd_simulador/`: the ESP32 pretends to be an ELM327 BLE adapter ("OBD-SIM") so you can test the dashboard without the car. The BOOT button cycles through simulated faults.
+
+### License
+
+© 2026 Claudia I. Figueroa. This project is free software under the [GNU GPL v3](LICENSE): you may use, modify and share it, as long as you keep the author's credit and release your version under the same license.
