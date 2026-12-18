@@ -11,3 +11,8 @@ Panel de diagnóstico para un Honda Civic 2012 1.8L (motor R18) y sensores de re
 Bluetooth web funciona en Chrome (Android, Windows, macOS) y en el navegador Bluefy en iPhone. Safari no lo soporta.
 
 Abrir: https://clafigue8.github.io/civic-obd/
+
+## Firmware (Arduino IDE, placa "ESP32 Dev Module")
+
+- `firmware/reversa/` — sensores de reversa (4 × JSN-SR04T, buzzer, BLE).
+- `firmware/obd_simulador/` — el ESP32 se hace pasar por un adaptador ELM327 BLE ("OBD-SIM") para probar el panel sin el carro. El botón BOOT cambia la falla simulada.
