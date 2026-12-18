@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel OBD del Civic</title>
+<meta name="claude:search" content="Panel de diagnóstico y sensores de reversa para un Honda Civic 2012 1.8L. Muestra tacómetro, temperatura, voltaje, ajustes de combustible, sensores de oxígeno, catalizador, consumo y códigos de falla con datos simulados, en vivo por Bluetooth OBD-II o desde un CSV. Incluye una vista de sensores de estacionamiento con pitido, y un proyecto de electrónica con ESP32: lista de compras, cableado y firmware. Parecido a un escáner OBD2 o a apps como Torque o Car Scanner, con un tablero oscuro de luz azul.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f14);--ink:light-dark(#0e1a24,#e6edf4);--mut:light-dark(#52606d,#9aa8b6);--line:light-dark(#dfe4ea,#1f2a35);--card:light-dark(#f4f6f8,#111820);--blue:light-dark(#0a6fd6,#3aa0ff);--warn:light-dark(#a86d00,#ffc233);--bad:light-dark(#d4202a,#ff5252)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Saira Semi Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.dark{background:radial-gradient(ellipse at 30% 60%,#0f2a4a 0%,#0a0f15 65%);color:#e6edf4;color-scheme:dark;--ink:#e6edf4;--blue:#3aa0ff;--warn:#ffc233;--bad:#ff5252;--mut:#93a3b3;--line:#24313e;--card:#111a24}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+.top p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.nav a{color:var(--blue);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;gap:clamp(16px,3vw,32px);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+#cl,#pk{width:100%;height:auto;display:block}
+.reads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.reads div{border-top:1px solid var(--line);padding-top:8px}
+.reads span{display:block;font-size:13px;color:var(--mut)}
+.reads b{font:700 clamp(22px,3.4vw,30px) "Saira Semi Condensed",sans-serif}
+.verdict h2{font-size:clamp(28px,4vw,40px)}
+.verdict ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.verdict li{padding:12px 14px;border-radius:10px;background:#ffffff0d;border-left:4px solid var(--warn)}
+.verdict li.bad{border-left-color:var(--bad)}
+.verdict li b{display:block}
+.verdict li span{font-size:14px;color:#c4cfda}
+.mil{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:14px}
+.mil i{width:14px;height:14px;border-radius:50%;background:#2a3440}
+.mil.on i{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+.mil.on{color:var(--warn)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.say{font-size:14px;margin-top:10px;color:var(--warn);min-height:1.4em}
+h2.sec{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+h3.sub{font-size:22px;margin:28px 0 10px}
+.lead{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--card);border-radius:14px;padding:16px 18px}
+.card h3{font:600 15px Inter,system-ui,sans-serif;margin:0}
+.card .num{font-size:40px;font-weight:700;margin:6px 0 2px}
+.card .num small{font-size:16px;color:var(--mut);margin-left:4px}
+.st{font-size:14px;font-weight:600}
+.ok .st{color:var(--blue)}.watch .st{color:var(--warn)}.bad .st{color:var(--bad)}.info .st{color:var(--mut)}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--line);margin:12px 0 4px}
+.bar .z{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--blue) 35%,transparent)}
+.bar .m{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-2px);transition:left .25s}
+.info .bar .m{display:none}
+.card p{font-size:14px;color:var(--mut);margin:8px 0 0}
+.two{display:grid;gap:clamp(20px,3vw,36px);grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.ch svg{width:100%;height:220px;display:block}
+.ch p{font-size:14px;color:var(--mut);margin:8px 0 0}
+.alt{background:var(--card)}
+.dtc{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.dtc li{background:var(--bg);border-radius:12px;padding:14px 16px}
+.dtc b{font:700 24px "Saira Semi Condensed",sans-serif;color:var(--warn);margin-right:8px}
+.dtc p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.trip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.trip div span{display:block;font-size:13px;color:var(--mut)}
+.trip div b{font:700 clamp(30px,4vw,40px) "Saira Semi Condensed",sans-serif}
+.big{font:700 clamp(64px,11vw,120px)/1 "Saira Semi Condensed",sans-serif}
+.big small{font-size:.3em;color:var(--mut);margin-left:6px}
+.zone{font-size:20px;font-weight:600;margin-top:6px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.steps li{border-top:3px solid var(--blue);padding-top:10px}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.steps span{color:var(--mut);font-size:15px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.r,th.r{text-align:right}
+tfoot td{font-weight:700;border-bottom:0}
+.code{position:relative;margin-top:10px}
+.code button{position:absolute;top:8px;right:8px;background:var(--bg)}
+pre{background:#0b1118;color:#d6e2ee;padding:16px;border-radius:12px;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:460px;overflow:auto;margin:0}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:140px;font:14px ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+code{overflow-wrap:anywhere;font-size:14px}
+pre,.scroll{overflow-x:auto}
+#msg{font-size:14px;color:var(--mut);min-height:1.5em}
+@media(prefers-reduced-motion:reduce){.bar .m{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band dark" id="motor">
+<div class="wrap">
+ <div class="top">
+  <div><h1>Civic 2012 · 1.8L</h1><p id="sub">Panel OBD-II · datos simulados mientras no hay adaptador conectado</p>
+   <nav class="nav"><a href="#motor">Motor</a><a href="#reversa">Sensores de reversa</a><a href="#proyecto">Proyecto de electrónica</a><a href="#en-vivo">Conexión en vivo</a></nav></div>
+  <div class="chips" id="chips" role="group" aria-label="Escenario simulado"></div>
+ </div>
+ <div class="grid">
+  <div>
+   <svg id="cl" viewBox="0 0 600 300" role="img" aria-label="Tacómetro y velocímetro">
+    <path d="M80 270A220 220 0 0 1 520 270" pathLength="100" fill="none" stroke="#1d2a38" stroke-width="22"/>
+    <path d="M80 270A220 220 0 0 1 520 270" pathLength="100" fill="none" stroke="#ff5252" stroke-width="22" stroke-dasharray="0 85 15 100"/>
+    <path id="arc" d="M80 270A220 220 0 0 1 520 270" pathLength="100" fill="none" stroke="#3aa0ff" stroke-width="22" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 8px #3aa0ff88)"/>
+    <g id="ticks" fill="#93a3b3" font-family="Saira Semi Condensed,sans-serif" font-size="20" text-anchor="middle"></g>
+    <text id="spd" x="300" y="222" fill="#e6edf4" font-family="Saira Semi Condensed,sans-serif" font-weight="700" font-size="104" text-anchor="middle">0</text>
+    <text x="300" y="256" fill="#93a3b3" font-family="Inter,sans-serif" font-size="18" text-anchor="middle">km/h</text>
+    <text id="rpmt" x="300" y="290" fill="#3aa0ff" font-family="Saira Semi Condensed,sans-serif" font-size="24" text-anchor="middle">0 rpm</text>
+   </svg>
+   <div class="reads">
+    <div><span>Refrigerante</span><b id="rCool">–</b></div>
+    <div><span>Batería</span><b id="rVolt">–</b></div>
+    <div><span>Consumo ahora</span><b id="rKml">–</b></div>
+   </div>
+  </div>
+  <div class="verdict" aria-live="polite">
+   <h2 id="vTitle">Analizando…</h2>
+   <ul id="vList"></ul>
+   <div class="mil" id="mil"><i></i><span id="milT">Check engine apagado</span></div>
+   <div class="ctrl"><button id="obd" type="button" class="pri">Conectar adaptador OBD</button><button id="pause" type="button">Pausar</button><button id="restart" type="button">Arrancar de nuevo</button></div>
+   <p class="say" id="obdMsg"></p>
+   <p class="note" id="src"></p>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+ <h2 class="sec">Salud de componentes</h2>
+ <p class="lead">Cada barra marca el rango sano en azul. La línea es la lectura actual.</p>
+ <div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap two">
+ <div class="ch">
+  <h2 class="sec">Ajustes de combustible</h2>
+  <svg id="gTrim" aria-label="Gráfica de ajustes de combustible, últimos 60 segundos"></svg>
+  <p>Cuánto corrige la computadora la inyección. La franja es ±8 %. Si el largo plazo sube mucho en ralentí y baja al acelerar, casi siempre es una fuga de vacío.</p>
+ </div>
+ <div class="ch">
+  <h2 class="sec">Sensores de oxígeno</h2>
+  <svg id="gO2" aria-label="Gráfica de sensores de oxígeno, últimos 60 segundos"></svg>
+  <p>Con un catalizador sano, la línea de abajo queda casi plana. Si copia las ondas de la de arriba, el catalizador ya no almacena oxígeno.</p>
+ </div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+ <div>
+  <h2 class="sec">Códigos de falla</h2>
+  <p class="lead">Lo que la computadora tiene guardado.</p>
+  <ul class="dtc" id="dtc"></ul>
+  <div class="ctrl"><button id="clr" type="button">Borrar códigos</button></div>
+  <p id="msg"></p>
+ </div>
+ <div>
+  <h2 class="sec">Viaje</h2>
+  <p class="lead">Calculado con el flujo de aire (MAF) y la velocidad.</p>
+  <div class="trip">
+   <div><span>Distancia</span><b id="tKm">0.0 km</b></div>
+   <div><span>Combustible</span><b id="tL">0.00 L</b></div>
+   <div><span>Promedio</span><b id="tAvg">–</b></div>
+   <div><span>Tiempo</span><b id="tT">0:00</b></div>
+  </div>
+  <p class="note">Referencia EPA para el Civic 1.8 automático: unos 12 km/L en ciudad y 16.5 km/L en carretera.</p>
+  <div class="ctrl"><button id="tRst" type="button">Reiniciar viaje</button></div>
+ </div>
+</div>
+</section>
+
+<section class="band dark" id="reversa">
+<div class="wrap grid">
+ <svg id="pk" viewBox="0 0 400 300" role="img" aria-label="Vista superior de la defensa trasera con cuatro sensores y sus zonas de distancia"></svg>
+ <div>
+  <h2 class="sec">Sensores de reversa</h2>
+  <p class="lead" id="pkSrc">Simulación: el carro retrocede hacia una pared inclinada.</p>
+  <div class="big" id="pkMin">–<small>cm</small></div>
+  <div class="zone" id="pkZone">–</div>
+  <div class="ctrl"><button id="esp" type="button" class="pri">Conectar ESP32</button><button id="snd" type="button" aria-pressed="false">Sonido</button></div>
+  <p class="say" id="espMsg"></p>
+  <p class="note">Rojo: menos de 40 cm, pitido continuo. Amarillo: menos de 90 cm. Azul: menos de 150 cm.</p>
+ </div>
+</div>
+</section>
+
+<section class="band" id="proyecto">
+<div class="wrap">
+ <h2 class="sec">Proyecto: sensores de reversa con ESP32</h2>
+ <p class="lead">Un ESP32 lee cuatro sensores ultrasónicos impermeables, hace sonar un buzzer y manda las distancias por Bluetooth a este panel. Se alimenta de la luz de reversa, así que solo se enciende al meter reversa.</p>
+
+ <h3 class="sub">Lista de compras</h3>
+ <div class="scroll"><table class="stack" id="shop"><thead><tr><th>Pieza</th><th>Para qué</th><th class="r">Precio aprox.</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+ <p class="note">Precios aproximados en USD de tiendas en línea como Amazon o AliExpress; varían por país.</p>
+
+ <h3 class="sub">Cómo lo armamos</h3>
+ <ol class="steps" id="build"></ol>
+
+ <h3 class="sub">Cableado</h3>
+ <div class="scroll"><table class="stack" id="wire"><thead><tr><th>Desde</th><th>Hacia</th><th>Nota</th></tr></thead><tbody></tbody></table></div>
+
+ <h3 class="sub">Firmware del ESP32 (Arduino IDE)</h3>
+ <p class="lead">Placa: “ESP32 Dev Module”. Usa la librería BLE que ya viene con el soporte de ESP32 para Arduino.</p>
+ <div class="code"><button type="button" id="copy">Copiar</button><pre><code id="fw">#include &lt;BLEDevice.h&gt;
+#include &lt;BLEServer.h&gt;
+#include &lt;BLE2902.h&gt;
+
+// Pines: sensores de izquierda a derecha (vistos desde atrás del carro)
+const int TRIG[4] = {13, 14, 27, 33};
+const int ECHO[4] = {34, 35, 36, 39};   // solo entrada; usar divisor 1k/2k
+const int BUZZ = 25;
+
+#define SVC "6e400001-b5a3-f393-e0a9-e50e24dcca9e"  // Nordic UART
+#define TX  "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
+
+BLECharacteristic* tx;
+int dist[4];
+unsigned long tBeep = 0;
+bool beepOn = false;
+
+class CB : public BLEServerCallbacks {
+  void onDisconnect(BLEServer* s) { BLEDevice::startAdvertising(); }
+};
+
+int medir(int i) {
+  digitalWrite(TRIG[i], LOW);  delayMicroseconds(4);
+  digitalWrite(TRIG[i], HIGH); delayMicroseconds(20);
+  digitalWrite(TRIG[i], LOW);
+  long us = pulseIn(ECHO[i], HIGH, 30000);   // máx. ~5 m
+  if (us == 0) return 400;                   // sin eco: nada cerca
+  return constrain((int)(us * 0.0343 / 2), 20, 400);
+}
+
+void setup() {
+  for (int i = 0; i &lt; 4; i++) { pinMode(TRIG[i], OUTPUT); pinMode(ECHO[i], INPUT); }
+  pinMode(BUZZ, OUTPUT);
+  BLEDevice::init("Civic-Reversa");
+  BLEServer* s = BLEDevice::createServer();
+  s-&gt;setCallbacks(new CB());
+  BLEService* sv = s-&gt;createService(SVC);
+  tx = sv-&gt;createCharacteristic(TX, BLECharacteristic::PROPERTY_NOTIFY);
+  tx-&gt;addDescriptor(new BLE2902());
+  sv-&gt;start();
+  BLEDevice::getAdvertising()-&gt;addServiceUUID(SVC);
+  BLEDevice::startAdvertising();
+}
+
+void loop() {
+  int minD = 400;
+  for (int i = 0; i &lt; 4; i++) {
+    dist[i] = medir(i);
+    minD = min(minD, dist[i]);
+    delay(15);                               // evita ecos cruzados
+  }
+
+  char msg[32];
+  snprintf(msg, sizeof msg, "%d,%d,%d,%d", dist[0], dist[1], dist[2], dist[3]);
+  tx-&gt;setValue((uint8_t*)msg, strlen(msg));
+  tx-&gt;notify();
+
+  // Pitido: más rápido mientras más cerca, continuo bajo 40 cm
+  if (minD &lt; 40) {
+    digitalWrite(BUZZ, HIGH);
+  } else if (minD &lt; 150) {
+    int periodo = map(minD, 40, 150, 120, 700);
+    if (millis() - tBeep &gt; (unsigned long)periodo) {
+      tBeep = millis();
+      beepOn = !beepOn;
+      digitalWrite(BUZZ, beepOn);
+    }
+  } else {
+    digitalWrite(BUZZ, LOW);
+  }
+}</code></pre></div>
+</div>
+</section>
+
+<section class="band alt" id="en-vivo">
+<div class="wrap">
+ <h2 class="sec">Conexión en vivo</h2>
+ <p class="lead">Los botones de conectar ya están programados (adaptador OBD BLE y ESP32), pero el navegador solo los deja funcionar si el panel se abre por su cuenta, fuera de claude.ai. Safari en iPhone tampoco tiene Bluetooth web.</p>
+ <ol class="steps">
+  <li><b>Compra un adaptador BLE</b><span>Bluetooth LE (4.0), como el Vgate iCar Pro BLE o el OBDLink CX. Los ELM327 baratos de Bluetooth clásico no funcionan con iPhone.</span></li>
+  <li><b>Instala Bluefy en el iPhone</b><span>Es un navegador gratuito para iOS con Bluetooth web. En Android o computadora sirve Chrome.</span></li>
+  <li><b>Abre el panel publicado aparte</b><span>Por ejemplo en tu GitHub Pages. Desde ahí, “Conectar adaptador OBD” lee el carro en vivo.</span></li>
+  <li><b>Mientras tanto, un CSV</b><span>Graba un viaje con la app Car Scanner y pega el registro abajo: el panel lo reproduce y lo analiza.</span></li>
+ </ol>
+ <details>
+  <summary>Pegar tu propio registro CSV</summary>
+  <p class="note">Primera fila con encabezados. Reconoce columnas que contengan: rpm, speed/velocidad, coolant/refrigerante, stft, ltft, volt, lambda, o2 (sensor 2), maf. Separador coma o punto y coma. Las columnas que falten aparecen como “sin lectura”.</p>
+  <textarea id="csv" spellcheck="false" placeholder="rpm,speed,coolant,stft,ltft,voltage,maf&#10;750,0,88,1.6,3.1,14.1,2.6"></textarea>
+  <div class="ctrl"><button id="useCsv" type="button">Reproducir registro</button><button id="useSim" type="button">Volver a la simulación</button></div>
+  <p id="csvMsg" class="note"></p>
+ </details>
+</div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),fin=Number.isFinite,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SC=[['normal','Todo normal'],['vacio','Fuga de vacío'],['termo','Termostato abierto'],['alt','Alternador débil'],['cat','Catalizador gastado']];
+const N=240,DT=.25;
+let st={sc:'normal',csv:''},mode='sim',t=0,run=true,hist=[],trip,ltftS=2.5,idleMaf=NaN,clearedAt=-999,rows=null,ri=0,live=null,liveD={},liveCodes=[],clrArm=false;
+const rnd=()=>Math.random()-.5;
+function reset(){t=0;hist=[];trip={km:0,l:0,s:0};ltftS=2.5;idleMaf=NaN;clearedAt=-999;$('msg').textContent=''}
+function setSrc(){
+ $('src').textContent=mode==='live'?'Fuente: adaptador OBD-II en vivo.':mode==='csv'?'Fuente: tu registro CSV pegado.':'Fuente: simulación del motor R18 (1.8L), 4 lecturas por segundo.';
+ $('sub').textContent=mode==='live'?'Panel OBD-II · conectado al carro':mode==='csv'?'Panel OBD-II · reproduciendo tu registro':'Panel OBD-II · datos simulados mientras no hay adaptador conectado';
+}
+
+/* ---------- simulación del R18 ---------- */
+function sim(){
+ const s=st.sc;
+ let sp=50*Math.sin(t/12)+28+8*Math.sin(t/2.7);if(sp<4)sp=0;
+ const prev=hist.length&&fin(hist.at(-1).speed)?hist.at(-1).speed:0,acc=Math.max(0,(sp-prev)/DT);
+ const g=sp<20?0:sp<38?1:sp<55?2:sp<75?3:4,idle=sp===0;
+ const rpm=idle?720+Math.random()*30:Math.min(6200,Math.max(1150,sp*[125,72,50,37,28][g])+acc*35);
+ const load=Math.min(1,.15+acc/15+sp/400);
+ let maf=1+rpm/1000*(.9+load*5);
+ if(s==='vacio')maf*=idle?.74:.94;
+ const tgt=s==='termo'?72-sp*.06:90+2*Math.sin(t/7);
+ const coolant=25+(tgt-25)*(1-Math.exp(-t/14));
+ ltftS+=((s==='vacio'?(idle?18:9):2.5)-ltftS)*.08;
+ return {rpm,speed:sp,coolant,stft:rnd()*6+1.5*Math.sin(t*1.3),ltft:ltftS,
+  lambda:1+.016*Math.sin(t*2.4)+rnd()*.008,
+  o2down:s==='cat'?.45+.33*Math.sin(t*2.4+.5)+rnd()*.04:.68+rnd()*.03,
+  volt:s==='alt'?12.75-load*.4+rnd()*.06:(idle?13.95:14.25)+rnd()*.06,maf};
+}
+const FIELDS=['rpm','speed','coolant','stft','ltft','lambda','o2down','volt','maf'];
+const pick=r=>Object.fromEntries(FIELDS.map(k=>[k,fin(r[k])?r[k]:NaN]));
+
+/* ---------- evaluación ---------- */
+const std=a=>{const m=avg(a);return Math.sqrt(avg(a.map(y=>(y-m)**2)))};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function catEff(){const h=hist.slice(-80).filter(x=>fin(x.lambda)&&fin(x.o2down));if(h.length<20)return NaN;const up=std(h.map(x=>x.lambda))*12,dn=std(h.map(x=>x.o2down));return Math.max(0,Math.min(100,100*(1-dn/Math.max(up,.05))))}
+function lamAvg(){const a=hist.slice(-40).map(h=>h.lambda).filter(fin);return a.length?avg(a):NaN}
+const CARDS=[
+ {id:'cool',n:'Termostato y refrigerante',u:'°C',min:20,max:120,lo:84,hi:100,d:0,v:d=>d.coolant,
+  e:d=>mode==='sim'&&t<45?['info','Calentando…']:d.coolant<80?['bad','No llega a temperatura de trabajo','Termostato pegado abierto: pieza barata y fácil de cambiar. Revisa también el sensor de temperatura. (Ignóralo si el motor acaba de arrancar.)']:d.coolant>105?['bad','Sobrecalentamiento','Detente, deja enfriar y revisa el nivel de refrigerante y el ventilador.']:d.coolant<84?['watch','Un poco baja','Puede ser el clima frío; si sigue así, revisa el termostato.']:['ok','El termostato regula bien'],
+  p:'Con el motor caliente debe quedarse cerca de 90 °C.'},
+ {id:'volt',n:'Batería y alternador',u:'V',min:11,max:16,lo:13.6,hi:14.7,d:2,v:d=>d.volt,
+  e:d=>d.volt<13.2?['bad','El alternador no está cargando bien','Mide la batería con el motor apagado (debe tener 12.4 V o más). Si está bien, revisa la banda y el alternador.']:d.volt<13.6?['watch','Carga baja','Vigila el voltaje en los próximos días.']:d.volt>14.8?['bad','Sobrecarga','Puede dañar la batería: revisa el regulador del alternador.']:['ok','Carga correcta'],
+  p:'Con el motor encendido debe estar entre 13.6 y 14.7 V.'},
+ {id:'trim',n:'Ajuste de combustible (largo plazo)',u:'%',min:-25,max:25,lo:-8,hi:8,d:1,v:d=>d.ltft,
+  e:d=>Math.abs(d.ltft)>12?['bad',d.ltft>0?'Mezcla pobre: entra aire sin medir':'Mezcla rica',d.ltft>0?'Busca fugas de vacío: manguera PCV, mangueras del servofreno y junta del múltiple. Limpia el sensor MAF.':'Revisa inyectores y la presión de combustible.']:Math.abs(d.ltft)>8?['watch','Corrección alta','Algo empieza a desajustar la mezcla.']:['ok','Mezcla en equilibrio'],
+  p:'Lo normal es quedarse entre −8 % y +8 %.'},
+ {id:'cat',n:'Eficiencia del catalizador',u:'%',min:0,max:100,lo:65,hi:100,d:0,v:()=>catEff(),
+  e:()=>hist.length<40?['info','Midiendo…']:catEff()<40?['bad','El catalizador ya no limpia bien','Antes de cambiarlo, descarta fugas de escape y que el sensor O₂ trasero esté bien.']:catEff()<65?['watch','Eficiencia en descenso','Vigílalo; un motor que quema aceite lo desgasta.']:['ok','Funcionando bien'],
+  p:'Estimada comparando los dos sensores de oxígeno: mientras más plano el de atrás, mejor.'},
+ {id:'af',n:'Sensor A/F (antes del catalizador)',u:'λ',min:.85,max:1.15,lo:.97,hi:1.03,d:3,v:()=>lamAvg(),
+  e:()=>Math.abs(lamAvg()-1)>.05?['watch','Mezcla fuera de 1.0','Si persiste, el sensor A/F puede estar envejecido.']:['ok','Lee cerca de λ = 1.0'],
+  p:'Este motor usa un sensor de banda ancha; 1.0 es la mezcla ideal.'},
+ {id:'maf',n:'Flujo de aire (MAF) en ralentí',u:'g/s',min:1,max:5,lo:2,hi:3.5,d:2,v:()=>idleMaf,
+  e:()=>idleMaf<2?['watch','Lectura baja','Aire que entra sin pasar por el sensor, o MAF sucio: límpialo con limpiador para MAF.']:idleMaf>3.5?['watch','Lectura alta','Puede ser carga eléctrica o un sensor descalibrado.']:['ok','Normal para un 1.8L'],
+  p:'En ralentí y caliente, un R18 marca unos 2 a 3.5 g/s.'}
+];
+const DTC={P0171:['Sistema demasiado pobre (banco 1)','En el R18 suele ser una fuga de vacío (manguera PCV, junta del múltiple), un MAF sucio o baja presión de combustible.',()=>ltftS>12],
+ P0128:['Refrigerante por debajo de la temperatura del termostato','Termostato pegado abierto, muy común en Civics de esta generación. A veces el sensor de temperatura.',()=>st.sc==='termo'&&t>60],
+ P0420:['Eficiencia del catalizador bajo el umbral (banco 1)','Revisa fugas de escape y el sensor O₂ trasero antes de cambiar el catalizador.',()=>hist.length>=80&&catEff()<40]};
+const since={};
+function codes(){
+ if(mode==='live')return liveCodes;
+ if(mode==='csv')return [];
+ return Object.keys(DTC).filter(k=>{if(!DTC[k][2]()){delete since[k];return false}since[k]??=t;return t-Math.max(since[k],clearedAt)>12});
+}
+const dtcText=k=>DTC[k]?DTC[k].slice(0,2):['Código '+k,'Búscalo en el manual de servicio o pregúntame qué significa en tu Civic.'];
+
+/* ---------- motor: dibujo ---------- */
+$('chips').innerHTML=SC.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="false">${n}</button>`).join('');
+$('ticks').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>{const a=Math.PI-i/8*Math.PI;return `<text x="${(300+178*Math.cos(a)).toFixed(1)}" y="${(277-178*Math.sin(a)).toFixed(1)}">${i}</text>`}).join('');
+$('cards').innerHTML=CARDS.map(c=>`<div class="card info" id="c_${c.id}"><h3>${c.n}</h3><div class="num"><span>–</span><small>${c.u}</small></div><div class="st">–</div><div class="bar"><div class="z" style="left:${(c.lo-c.min)/(c.max-c.min)*100}%;width:${(c.hi-c.lo)/(c.max-c.min)*100}%"></div><div class="m"></div></div><p>${c.p}</p></div>`).join('');
+function chips(){document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',String(mode==='sim'&&b.dataset.k===st.sc)))}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function line(vals,w,y0,y1,lo,hi){let p='',pen=false;const n=vals.length;vals.forEach((v,i)=>{if(!fin(v)){pen=false;return}p+=`${pen?'L':'M'}${((i+N-n)/(N-1)*w).toFixed(1)} ${(y1-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(y1-y0)).toFixed(1)}`;pen=true});return p}
+const lastFin=a=>{for(let i=a.length-1;i>=0;i--)if(fin(a[i]))return a[i];return NaN};
+function drawTrim(){
+ const s=$('gTrim'),w=s.clientWidth,h=220;if(!w)return;
+ const y=v=>h-14-(Math.min(25,Math.max(-25,v))+25)/50*(h-28),b=css('--blue'),m=css('--mut'),ln=css('--line');
+ const L=hist.map(x=>x.ltft),S=hist.map(x=>x.stft),l=lastFin(L),sv=lastFin(S);
+ let lab='';
+ if(fin(l))lab+=`<text x="${w-4}" y="${y(l)-8}" text-anchor="end" fill="${b}" font-size="13" font-weight="600">largo plazo ${l.toFixed(1)} %</text>`;
+ if(fin(sv)){const ys=y(sv),off=fin(l)&&Math.abs(y(l)-ys)<18&&ys<=y(l)?-18:16;lab+=`<text x="${w-4}" y="${ys+off}" text-anchor="end" fill="${m}" font-size="13">corto plazo</text>`}
+ s.innerHTML=`<rect x="0" y="${y(8)}" width="${w}" height="${y(-8)-y(8)}" fill="${b}" opacity=".12"/><line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="${ln}"/>
+ <text x="2" y="${y(25)+12}" fill="${m}" font-size="13">+25 %</text><text x="2" y="${y(-25)-4}" fill="${m}" font-size="13">−25 %</text>
+ <path d="${line(S,w,14,h-14,-25,25)}" fill="none" stroke="${m}" stroke-width="1.2" opacity=".7"/><path d="${line(L,w,14,h-14,-25,25)}" fill="none" stroke="${b}" stroke-width="3"/>${lab}`;
+}
+function drawO2(){
+ const s=$('gO2'),w=s.clientWidth;if(!w)return;
+ const b=css('--blue'),m=css('--mut'),k=css('--warn'),ln=css('--line'),ce=catEff(),bad=fin(ce)&&ce<65&&hist.length>=40;
+ s.innerHTML=`<text x="2" y="16" fill="${m}" font-size="13">Antes del catalizador (λ)</text><line x1="0" x2="${w}" y1="108" y2="108" stroke="${ln}"/>
+ <text x="2" y="128" fill="${m}" font-size="13">Después del catalizador (V)</text>
+ <path d="${line(hist.map(x=>x.lambda),w,24,100,.95,1.05)}" fill="none" stroke="${b}" stroke-width="2.4"/>
+ <path d="${line(hist.map(x=>x.o2down),w,136,214,0,1)}" fill="none" stroke="${bad?k:b}" stroke-width="2.4"/>`;
+}
+const fmtT=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+const lphOf=d=>d.maf*3600/(14.7*745);
+function render(d){
+ const lph=lphOf(d),kml=fin(lph)&&d.speed>3?d.speed/lph:NaN;
+ $('arc').setAttribute('stroke-dasharray',`${fin(d.rpm)?Math.min(100,d.rpm/80):0} 100`);
+ $('spd').textContent=fin(d.speed)?Math.round(d.speed):'–';$('rpmt').textContent=fin(d.rpm)?Math.round(d.rpm/10)*10+' rpm':'– rpm';
+ $('rCool').textContent=fin(d.coolant)?Math.round(d.coolant)+' °C':'–';$('rVolt').textContent=fin(d.volt)?d.volt.toFixed(1)+' V':'–';
+ $('rKml').textContent=fin(kml)?Math.min(kml,99).toFixed(1)+' km/L':fin(lph)?lph.toFixed(1)+' L/h':'–';
+ const issues=[];
+ for(const c of CARDS){
+  const v=c.v(d),el=$('c_'+c.id);
+  if(!fin(v)){el.className='card info';el.querySelector('.num span').textContent='–';el.querySelector('.st').textContent=mode==='sim'?'Midiendo…':'Sin lectura todavía';continue}
+  const [cls,txt,adv]=c.e(d);
+  el.className='card '+cls;el.querySelector('.num span').textContent=v.toFixed(c.d);el.querySelector('.st').textContent=txt;
+  el.querySelector('.m').style.left=Math.max(0,Math.min(100,(v-c.min)/(c.max-c.min)*100))+'%';
+  if(cls==='bad'||cls==='watch')issues.push([cls,c.n+': '+txt.toLowerCase(),adv]);
+ }
+ const cs=codes();
+ for(const k of cs){const [a,b]=dtcText(k);issues.push(['bad',`Código ${k}: ${a.toLowerCase()}`,b])}
+ $('mil').classList.toggle('on',cs.length>0);$('milT').textContent=cs.length?`Check engine encendido · ${cs.join(', ')}`:'Check engine apagado';
+ const nb=issues.length;
+ $('vTitle').textContent=nb===0?(mode==='sim'&&t<45?'Motor calentando, todo bien hasta ahora':'Todo en orden'):nb===1?'1 aviso que revisar':`${nb} avisos que revisar`;
+ $('vList').innerHTML=issues.map(([c,a,b])=>`<li class="${c}"><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');
+ $('dtc').innerHTML=cs.length?cs.map(k=>{const [a,b]=dtcText(k);return `<li><b>${esc(k)}</b>${esc(a)}<p>${esc(b)}</p></li>`}).join(''):'<li>Sin códigos guardados.</li>';
+ $('tKm').textContent=trip.km.toFixed(1)+' km';$('tL').textContent=trip.l.toFixed(2)+' L';
+ $('tAvg').textContent=trip.l>.02?(trip.km/trip.l).toFixed(1)+' km/L':'–';$('tT').textContent=fmtT(trip.s);
+ drawTrim();drawO2();
+}
+function tick(){
+ if(run){
+  t+=DT;const d=mode==='sim'?sim():mode==='csv'?pick(rows[ri++%rows.length]):pick(liveD);
+  hist.push(d);if(hist.length>N)hist.shift();
+  if(d.speed<3&&d.coolant>80&&fin(d.maf))idleMaf=fin(idleMaf)?idleMaf+(d.maf-idleMaf)*.2:d.maf;
+  if(fin(d.speed))trip.km+=d.speed/3600*DT;if(fin(d.maf))trip.l+=lphOf(d)/3600*DT;trip.s+=DT;
+  render(d);
+ }
+ parkTick();
+}
+
+/* ---------- Bluetooth ---------- */
+function btErr(e){
+ if(!navigator.bluetooth)return 'Este navegador no tiene Bluetooth web (Safari en iPhone no lo tiene). Usa Bluefy en iPhone, o Chrome en Android o computadora, con el panel abierto fuera de claude.ai.';
+ if(e&&e.name==='NotFoundError'&&/cancel/i.test(e.message))return 'No elegiste ningún dispositivo.';
+ if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError'||/policy|disallowed|permission/i.test(e.message)))return 'Dentro de claude.ai el navegador bloquea el Bluetooth. Funciona cuando el panel se abre por su cuenta (por ejemplo en GitHub Pages) desde Bluefy o Chrome.';
+ return 'No se pudo conectar: '+(e&&e.message||e);
+}
+const OBD_SVCS=['0000fff0-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000ae30-0000-1000-8000-00805f9b34fb','000018f0-0000-1000-8000-00805f9b34fb'];
+const PIDS=[['010C','rpm',(a,b)=>(a*256+b)/4],['010D','speed',a=>a],['0105','coolant',a=>a-40],['0106','stft',a=>(a-128)*100/128],['0107','ltft',a=>(a-128)*100/128],['0110','maf',(a,b)=>(a*256+b)/100],['0142','volt',(a,b)=>(a*256+b)/1000],['0134','lambda',(a,b)=>(a*256+b)*2/65536],['0115','o2down',a=>a/200]];
+function bytes(r,cmd){const s=r.replace(/\s/g,'').toUpperCase(),i=s.indexOf('4'+cmd.slice(1));if(i<0)return null;return (s.slice(i+4).match(/[0-9A-F]{2}/g)||[]).map(x=>parseInt(x,16))}
+async function readDtc(){
+ const s=(await live.send('03')).replace(/\s/g,'').toUpperCase(),i=s.indexOf('43');
+ if(i<0){liveCodes=[];return}
+ let h=s.slice(i+2).replace(/[^0-9A-F]/g,'');if(h.length%4===2)h=h.slice(2);
+ const out=[];for(let j=0;j+4<=h.length;j+=4){const v=h.slice(j,j+4);if(v==='0000')continue;const n=parseInt(v[0],16);out.push('PCBU'[n>>2]+(n&3)+v.slice(1))}
+ liveCodes=[...new Set(out)];
+}
+async function poll(){
+ let n=0,skip={};
+ while(live){
+  if(n%20===0){skip={};try{await readDtc()}catch{}}
+  for(const [c,k,f] of PIDS){
+   if(!live)return;if((skip[c]||0)>=3)continue;
+   const b=bytes(await live.send(c),c);
+   if(b&&b.length>=f.length){liveD[k]=f(...b);skip[c]=0}else{skip[c]=(skip[c]||0)+1;if(skip[c]>=3)liveD[k]=NaN}
+  }
+  n++;
+ }
+}
+async function connectObd(){
+ $('obdMsg').textContent='';
+ if(live){live.dev.gatt.disconnect();return}
+ try{
+  if(!navigator.bluetooth)throw new Error('sin bluetooth');
+  const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS});
+  $('obdMsg').textContent='Conectando con '+(dev.name||'el adaptador')+'…';
+  const gatt=await dev.gatt.connect();let w,nt;
+  for(const u of OBD_SVCS){try{const sv=await gatt.getPrimaryService(u);for(const c of await sv.getCharacteristics()){if(!nt&&(c.properties.notify||c.properties.indicate))nt=c;if(!w&&(c.properties.write||c.properties.writeWithoutResponse))w=c}}catch{}if(w&&nt)break}
+  if(!w||!nt)throw new Error('no encontré el canal de datos de este adaptador. Dime su marca y lo agrego.');
+  await nt.startNotifications();
+  let buf='',wait=null,q=Promise.resolve();const td=new TextDecoder(),te=new TextEncoder();
+  nt.addEventListener('characteristicvaluechanged',e=>{buf+=td.decode(e.target.value);if(buf.includes('>')){const r=buf.replace(/>/g,'');buf='';wait&&wait(r)}});
+  const raw=cmd=>new Promise(res=>{const to=setTimeout(()=>{wait=null;res('')},2500);wait=r=>{clearTimeout(to);wait=null;res(r)};const d=te.encode(cmd+'\r');(w.properties.writeWithoutResponse?w.writeValueWithoutResponse(d):w.writeValue(d)).catch(()=>res(''))});
+  const send=cmd=>(q=q.then(()=>raw(cmd)));
+  for(const c of ['ATZ','ATE0','ATL0','ATS0','ATH0','ATSP0'])await send(c);
+  live={dev,send};liveD={};liveCodes=[];mode='live';reset();chips();setSrc();
+  dev.addEventListener('gattserverdisconnected',()=>{live=null;mode='sim';reset();chips();setSrc();$('obd').textContent='Conectar adaptador OBD';$('obdMsg').textContent='Adaptador desconectado. Volví a la simulación.'});
+  $('obd').textContent='Desconectar adaptador';$('obdMsg').textContent='Conectado. Leyendo el motor…';
+  poll();
+ }catch(e){$('obdMsg').textContent=btErr(e)}
+}
+
+/* ---------- reversa ---------- */
+const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const SENS=[{x:128,a:122},{x:172,a:100},{x:228,a:80},{x:272,a:58}];
+let pk={d:[NaN,NaN,NaN,NaN],src:'sim',D:230,hold:0,dev:null},ac=null,snd=false,beeping=false;
+function sec(cx,cy,r0,r1,a0,a1){const p=(r,a)=>[(cx+r*Math.cos(a*Math.PI/180)).toFixed(1),(cy+r*Math.sin(a*Math.PI/180)).toFixed(1)];const [x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return `M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`}
+const zoneOf=d=>!fin(d)?-1:d<40?0:d<90?1:d<150?2:-1;
+const ZC=['#ff5252','#ffc233','#3aa0ff'],RINGS=[[22,52],[56,86],[90,120]];
+function drawPark(){
+ const segs=SENS.map((s,i)=>{const z=zoneOf(pk.d[i]);return RINGS.map((r,j)=>`<path d="${sec(s.x,120,r[0],r[1],s.a-11,s.a+11)}" fill="${ZC[j]}" opacity="${z===j?1:.12}"${z===j?` style="filter:drop-shadow(0 0 6px ${ZC[j]})"`:''}/>`).join('')+(fin(pk.d[i])?`<text x="${(s.x+138*Math.cos(s.a*Math.PI/180)).toFixed(1)}" y="${(128+138*Math.sin(s.a*Math.PI/180)).toFixed(1)}" fill="#c4cfda" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">${Math.round(pk.d[i])}</text>`:'')}).join('');
+ $('pk').innerHTML=`<defs><linearGradient id="body" x1="0" x2="1"><stop offset="0" stop-color="#2c3a4a"/><stop offset=".5" stop-color="#3b4d61"/><stop offset="1" stop-color="#2c3a4a"/></linearGradient></defs>
+ <ellipse cx="200" cy="124" rx="100" ry="8" fill="#000" opacity=".35"/>
+ <path d="M112 -10H288Q298 -10 298 6V96Q298 120 272 120H128Q102 120 102 96V6Q102 -10 112 -10Z" fill="url(#body)"/>
+ <path d="M134 22H266Q272 22 270 30L262 66Q260 72 252 72H148Q140 72 138 66L130 30Q128 22 134 22Z" fill="#101b27"/>
+ <path d="M140 28H200L190 66H150Z" fill="#ffffff" opacity=".05"/>
+ <rect x="106" y="84" width="34" height="12" rx="4" fill="#d8242c"/><rect x="260" y="84" width="34" height="12" rx="4" fill="#d8242c"/>
+ <rect x="104" y="108" width="192" height="12" rx="6" fill="#222d39"/>
+ <rect x="178" y="92" width="44" height="10" rx="2" fill="#e6edf4" opacity=".85"/>
+ ${SENS.map(s=>`<circle cx="${s.x}" cy="116" r="4" fill="#93a3b3"/>`).join('')}${segs}`;
+ const m=minD(),z=zoneOf(m);
+ $('pkMin').innerHTML=(fin(m)?Math.round(m):'–')+'<small>cm</small>';
+ $('pkZone').textContent=z===0?'¡Alto! Muy cerca':z===1?'Cerca, despacio':z===2?'Obstáculo detrás':'Libre';
+ $('pkZone').style.color=z>=0?ZC[z]:'#93a3b3';
+}
+const minD=()=>{const a=pk.d.filter(fin);return a.length?Math.min(...a):NaN};
+function parkTick(){
+ if(pk.src!=='sim')return;
+ if(pk.hold>0){pk.hold-=DT;if(pk.hold<=0)pk.D=230}else{pk.D-=7;if(pk.D<24){pk.D=24;pk.hold=2.5}}
+ pk.d=[48,14,0,30].map(o=>pk.D+o+rnd()*3);
+ drawPark();
+}
+function beep(){
+ if(!snd||!ac){beeping=false;return}
+ const m=minD();let next=300;
+ if(fin(m)&&m<150){const o=ac.createOscillator(),g=ac.createGain(),dur=m<40?.24:.07;o.frequency.value=1900;g.gain.value=.07;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);next=m<40?240:Math.round(120+(m-40)/110*580)}
+ setTimeout(beep,next);
+}
+async function connectEsp(){
+ $('espMsg').textContent='';
+ if(pk.dev){pk.dev.gatt.disconnect();return}
+ try{
+  if(!navigator.bluetooth)throw new Error('sin bluetooth');
+  const dev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS]}]});
+  const c=await (await (await dev.gatt.connect()).getPrimaryService(NUS)).getCharacteristic(NUS_TX);
+  await c.startNotifications();const td=new TextDecoder();
+  c.addEventListener('characteristicvaluechanged',e=>{const v=td.decode(e.target.value).trim().split(',').map(Number);if(v.length===4&&v.every(fin)){pk.d=v;drawPark()}});
+  pk.dev=dev;pk.src='esp';$('pkSrc').textContent='En vivo desde el ESP32 “'+(dev.name||'Civic-Reversa')+'”.';$('esp').textContent='Desconectar ESP32';
+  dev.addEventListener('gattserverdisconnected',()=>{pk.dev=null;pk.src='sim';$('pkSrc').textContent='Simulación: el carro retrocede hacia una pared inclinada.';$('esp').textContent='Conectar ESP32';$('espMsg').textContent='ESP32 desconectado. Volví a la simulación.'});
+ }catch(e){$('espMsg').textContent=btErr(e)}
+}
+
+/* ---------- proyecto ---------- */
+const SHOP=[['Adaptador OBD-II BLE (Vgate iCar Pro BLE)','Leer el motor desde el iPhone',25],['ESP32 DevKit V1 (30 pines)','El cerebro de los sensores de reversa',8],['4 sensores ultrasónicos JSN-SR04T','Medir distancia; son impermeables para la defensa',32],['Convertidor reductor 12 V → 5 V (Mini560 o LM2596)','Bajar los 12 V del carro a 5 V',4],['Buzzer activo de 3.3–5 V','El pitido',1],['Resistencias 1 kΩ y 2 kΩ (4 de cada una)','Bajar la señal de eco de 5 V a 3.3 V',1],['Portafusible en línea con fusible de 2 A','Proteger el circuito',3],['Caja estanca, cable de 4 hilos y termofit','Montaje dentro del maletero',10],['Protoboard y cables dupont','Pruebas en la mesa antes de instalar',6]];
+$('shop').tBodies[0].innerHTML=SHOP.map(([a,b,c])=>`<tr><td>${a}</td><td>${b}</td><td class="r">$${c}</td></tr>`).join('');
+$('shop').tFoot.innerHTML=`<tr><td>Total aproximado</td><td></td><td class="r">$${SHOP.reduce((x,r)=>x+r[2],0)}</td></tr>`;
+const BUILD=[['1 · En la mesa','Conecta el ESP32 por USB, un solo sensor y el buzzer en la protoboard. Sube el firmware y verifica distancias con una regla.'],['2 · Los cuatro sensores','Agrega los otros tres con sus divisores. Conecta este panel al ESP32 (fuera de claude.ai) y mira las cuatro zonas.'],['3 · Alimentación del carro','Ajusta el convertidor a 5.0 V con el multímetro antes de conectar el ESP32. Toma 12 V del cable de la luz de reversa, con el fusible.'],['4 · Instalación','Perfora la defensa con una broca escalonada del diámetro del sensor (mide el tuyo; suele rondar 22 mm), a 50–60 cm del suelo, repartidos a lo ancho.'],['5 · Calibración','Con el carro en reversa frente a una pared, compara la lectura con una cinta métrica y ajusta las zonas si hace falta.']];
+$('build').innerHTML=BUILD.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
+const WIRE=[['Luz de reversa (+12 V)','Fusible 2 A → IN+ del convertidor','Así solo se enciende al meter reversa'],['Tierra del chasis','IN− del convertidor','Un tornillo de la carrocería sin pintura'],['OUT+ del convertidor (5 V)','VIN del ESP32 y VCC de los 4 sensores','Ajusta a 5.0 V antes de conectar'],['OUT− del convertidor','GND del ESP32, sensores y buzzer','Tierra común para todo'],['TRIG de los sensores 1–4','GPIO 13, 14, 27, 33','Izquierda a derecha vistos desde atrás'],['ECHO de los sensores 1–4','Divisor 1 kΩ / 2 kΩ → GPIO 34, 35, 36, 39','El ESP32 aguanta 3.3 V, no 5 V'],['Buzzer (+)','GPIO 25','Si suena débil, usa un transistor 2N2222']];
+$('wire').tBodies[0].innerHTML=WIRE.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+/* ---------- controles ---------- */
+function toSim(){if(live)live.dev.gatt.disconnect();mode='sim';rows=null;reset();chips();setSrc()}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.sc=b.dataset.k;toSim()});
+$('pause').addEventListener('click',()=>{run=!run;$('pause').textContent=run?'Pausar':'Continuar'});
+$('restart').addEventListener('click',reset);
+$('tRst').addEventListener('click',()=>{trip={km:0,l:0,s:0}});
+$('obd').addEventListener('click',connectObd);
+$('esp').addEventListener('click',connectEsp);
+$('snd').addEventListener('click',()=>{snd=!snd;$('snd').setAttribute('aria-pressed',String(snd));
+ if(snd){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!beeping){beeping=true;beep()}}catch{snd=false;$('snd').setAttribute('aria-pressed','false');$('espMsg').textContent='Este navegador no permitió el sonido.'}}});
+$('clr').addEventListener('click',async()=>{
+ if(mode==='live'){
+  if(!clrArm){clrArm=true;$('msg').textContent='Esto también reinicia los monitores de emisiones (no pases verificación justo después). Toca otra vez para confirmar.';return}
+  clrArm=false;await live.send('04');await readDtc();$('msg').textContent='Códigos borrados en el carro. Si la causa sigue, volverán.';return}
+ const had=codes().length;clearedAt=t;$('msg').textContent=had?'Códigos borrados (simulado). Si la causa sigue, volverán a aparecer en unos segundos.':'No había códigos que borrar.'});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('fw').textContent);$('copy').textContent='Copiado'}catch{$('copy').textContent='Selecciónalo y copia'}setTimeout(()=>$('copy').textContent='Copiar',2000)});
+const KEYS={rpm:['rpm'],speed:['speed','velocidad','vss'],coolant:['coolant','refrigerante','ect'],stft:['stft','short term'],ltft:['ltft','long term'],volt:['volt','batter'],lambda:['lambda','equivalence'],o2down:['o2','sensor 2'],maf:['maf','air flow']};
+function parse(txt){
+ const ls=txt.trim().split(/\r?\n/).filter(Boolean);if(ls.length<2)return null;
+ const sep=ls[0].split(';').length>ls[0].split(',').length?';':',';
+ const hd=ls[0].split(sep).map(x=>x.trim().toLowerCase()),map={};
+ for(const k in KEYS){const i=hd.findIndex((h,j)=>KEYS[k].some(w=>h.includes(w))&&!Object.values(map).includes(j));if(i>=0)map[k]=i}
+ if(!Object.keys(map).length)return null;
+ const out=ls.slice(1).map(l=>{const c=l.split(sep),o={};for(const k in map)o[k]=parseFloat(String(c[map[k]]??'').replace(',','.'));return o});
+ return {out,cols:Object.keys(map)};
+}
+$('useCsv').addEventListener('click',()=>{const r=parse($('csv').value);if(!r||!r.out.length){$('csvMsg').textContent='No encontré columnas reconocibles. Revisa que la primera fila tenga encabezados.';return}
+ if(live)live.dev.gatt.disconnect();rows=r.out;ri=0;mode='csv';reset();chips();setSrc();$('csvMsg').textContent=`Reproduciendo ${rows.length} filas. Columnas usadas: ${r.cols.join(', ')}.`});
+$('useSim').addEventListener('click',()=>{toSim();$('csvMsg').textContent=''});
+$('csv').addEventListener('input',()=>{st.csv=$('csv').value});
+
+const start=d=>{if(d&&d.sc)st.sc=d.sc;if(d&&d.csv){st.csv=d.csv;$('csv').value=d.csv}reset();chips();setSrc();drawPark();setInterval(tick,DT*1000);tick()};
+window.claude?.hot?.snapshot(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+const ro=new ResizeObserver(()=>{drawTrim();drawO2()});ro.observe($('gTrim'));
+}
+</script>
+</body>
+</html>
