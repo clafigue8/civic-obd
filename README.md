@@ -1,6 +1,9 @@
-# Panel OBD del Civic
+# Panel OBD-II para cualquier carro
 
-Panel de diagnóstico para un Honda Civic 2012 1.8L (motor R18) y sensores de reversa con ESP32.
+Panel de diagnóstico para cualquier carro de gasolina o diésel con conector OBD-II, y sensores de reversa con ESP32. Empezó para un Honda Civic 2012 1.8L (motor R18), que sigue como perfil listo.
+
+- **Tu carro:** marca, modelo, año, motor, combustible, tipo de sensor de oxígeno, temperatura normal, corte de RPM y consumo de referencia. Se guarda en el navegador y ajusta el tacómetro, los rangos sanos, la simulación y los consejos.
+- **Al conectar:** lee el VIN (marca y año) y qué sensores reporta el carro, y oculta lo que no aplica. Sin sensor MAF, estima el aire con la presión del múltiple; si el carro reporta el consumo de combustible, lo usa directo. En diésel oculta mezcla, sensores de oxígeno y catalizador.
 
 **▶ Abrir el panel:** https://clafigue8.github.io/civic-obd/ · [Read in English](#english)
 
@@ -19,16 +22,16 @@ Abrir: https://clafigue8.github.io/civic-obd/
 - `firmware/reversa/` — sensores de reversa (4 × JSN-SR04T, buzzer, BLE).
 - `firmware/obd_simulador/` — el ESP32 se hace pasar por un adaptador ELM327 BLE ("OBD-SIM") para probar el panel sin el carro. El botón BOOT cambia la falla simulada.
 
-## Licencia
+## Derechos
 
-© 2026 Claudia I. Figueroa. Este proyecto es software libre bajo la licencia [GNU GPL v3](LICENSE): puedes usarlo, modificarlo y compartirlo, siempre que mantengas el crédito a la autora y publiques tu versión con la misma licencia.
+Copyright (c) 2026 Claudia Isabel Figueroa. Todos los derechos reservados. Ver [LICENSE](LICENSE). Las tipografías Saira Semi Condensed e Inter conservan su licencia SIL Open Font License 1.1.
 
 ---
 
 <a id="english"></a>
 ## English
 
-A web diagnostic dashboard for a 2012 Honda Civic 1.8L (R18 engine), plus ESP32 parking sensors. It runs entirely in the browser, with nothing to install.
+A web OBD-II diagnostic dashboard for any gasoline or diesel car, plus ESP32 parking sensors. It started for a 2012 Honda Civic 1.8L (R18 engine), which remains a ready-made profile. You enter your car (make, model, year, engine, fuel, oxygen sensor type, normal temperature, rev limit, reference fuel economy), and when connected it reads the VIN and the supported PIDs. It runs entirely in the browser, with nothing to install.
 
 **▶ Open the dashboard:** https://clafigue8.github.io/civic-obd/
 
@@ -45,6 +48,6 @@ Web Bluetooth works in Chrome (Android, Windows, macOS) and in the Bluefy browse
 - `firmware/reversa/`: parking sensors (4 × JSN-SR04T, buzzer, BLE).
 - `firmware/obd_simulador/`: the ESP32 pretends to be an ELM327 BLE adapter ("OBD-SIM") so you can test the dashboard without the car. The BOOT button cycles through simulated faults.
 
-### License
+### Rights
 
-© 2026 Claudia I. Figueroa. This project is free software under the [GNU GPL v3](LICENSE): you may use, modify and share it, as long as you keep the author's credit and release your version under the same license.
+Copyright (c) 2026 Claudia Isabel Figueroa. All rights reserved. See [LICENSE](LICENSE).

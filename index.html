@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel OBD del Civic</title>
-<meta name="claude:search" content="Panel de diagnóstico y sensores de reversa para un Honda Civic 2012 1.8L. Muestra tacómetro, temperatura, voltaje, ajustes de combustible, sensores de oxígeno, catalizador, consumo y códigos de falla con datos simulados, en vivo por Bluetooth OBD-II o desde un CSV. Incluye una vista de sensores de estacionamiento con pitido, un proyecto de electrónica con ESP32 (lista de compras, cableado y firmware) y un simulador de adaptador OBD Bluetooth hecho con un ESP32. Parecido a un escáner OBD2 o a apps como Torque o Car Scanner, con un tablero oscuro de luz azul.">
+<title>Panel OBD-II para tu carro</title>
+<meta name="claude:search" content="Panel de diagnóstico OBD-II y sensores de reversa para cualquier carro de gasolina o diésel con conector OBD-II, con perfil listo para un Honda Civic 2012 1.8L. Muestra tacómetro, temperatura, voltaje, ajustes de combustible, sensores de oxígeno, catalizador, consumo y códigos de falla con datos simulados, en vivo por Bluetooth OBD-II o desde un CSV. Incluye una vista de sensores de estacionamiento con pitido, un proyecto de electrónica con ESP32 (lista de compras, cableado y firmware) y un simulador de adaptador OBD Bluetooth hecho con un ESP32. Parecido a un escáner OBD2 o a apps como Torque o Car Scanner, con un tablero oscuro de luz azul.">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f14);--ink:light-dark(#0e1a24,#e6edf4);--mut:light-dark(#52606d,#9aa8b6);--line:light-dark(#dfe4ea,#1f2a35);--card:light-dark(#f4f6f8,#111820);--blue:light-dark(#0a6fd6,#3aa0ff);--warn:light-dark(#a86d00,#ffc233);--bad:light-dark(#d4202a,#ff5252)}
@@ -95,6 +95,14 @@ pre,.scroll{overflow-x:auto}
 #msg{font-size:14px;color:var(--mut);min-height:1.5em}
 @media(prefers-reduced-motion:reduce){.bar .m{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.car{margin-top:10px;max-width:640px}
+.car summary{cursor:pointer;color:var(--mut);font-size:14px}.car summary b{color:var(--ink)}
+.car form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.car label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.car input,.car select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+.car .full{grid-column:1/-1}.car .ctrl{margin:0}
+.foot{padding:18px max(5vw,16px);font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+.na{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -102,7 +110,24 @@ pre,.scroll{overflow-x:auto}
 <section class="band dark" id="motor">
 <div class="wrap">
  <div class="top">
-  <div><h1>Civic 2012 · 1.8L</h1><p id="sub">Panel OBD-II · datos simulados mientras no hay adaptador conectado</p>
+  <div><h1 id="carT">Civic 2012 · 1.8L</h1><p id="sub">Panel OBD-II · datos simulados mientras no hay adaptador conectado</p>
+   <details class="car" id="carBox"><summary><span>Tu carro:&nbsp;<b id="carS">Honda Civic 2012</b>&nbsp;· cambiar</span></summary>
+    <form id="carF">
+     <label class="full">Empezar desde<select id="fPre"></select></label>
+     <label>Marca<input id="fMarca" autocomplete="off"></label>
+     <label>Modelo<input id="fModelo" autocomplete="off"></label>
+     <label>Año<input id="fAnio" type="number" min="1996" max="2035" inputmode="numeric"></label>
+     <label>Motor (litros)<input id="fL" type="number" min="0.6" max="8" step="0.1" inputmode="decimal"></label>
+     <label>Combustible<select id="fComb"><option value="gas">Gasolina</option><option value="diesel">Diésel</option></select></label>
+     <label>Sensor antes del catalizador<select id="fO2"><option value="ancha">Banda ancha (A/F)</option><option value="estrecha">De voltaje (0 a 1 V)</option></select></label>
+     <label>Temperatura normal (°C)<input id="fT" type="number" min="70" max="115" inputmode="numeric"></label>
+     <label>Corte de RPM<input id="fRed" type="number" min="3000" max="9000" step="100" inputmode="numeric"></label>
+     <label>Consumo en ciudad (km/L)<input id="fCiu" type="number" min="1" max="60" step="0.1" inputmode="decimal" placeholder="opcional"></label>
+     <label>Consumo en carretera (km/L)<input id="fCar" type="number" min="1" max="60" step="0.1" inputmode="decimal" placeholder="opcional"></label>
+     <div class="ctrl full"><button type="submit" class="pri">Guardar mi carro</button></div>
+     <p class="note full">Sirve para cualquier carro con conector OBD-II (casi todos desde 1996 en EE. UU. y la mayoría de los que llegan a Honduras). Al conectar el adaptador, el panel lee el VIN y qué sensores tiene el carro, y oculta lo que no aplica.</p>
+    </form>
+   </details>
    <nav class="nav"><a href="#motor">Motor</a><a href="#reversa">Sensores de reversa</a><a href="#proyecto">Proyecto de electrónica</a><a href="#simulador">Simulador OBD</a><a href="#en-vivo">Conexión en vivo</a></nav></div>
   <div class="chips" id="chips" role="group" aria-label="Escenario simulado"></div>
  </div>
@@ -110,7 +135,7 @@ pre,.scroll{overflow-x:auto}
   <div>
    <svg id="cl" viewBox="0 0 600 300" role="img" aria-label="Tacómetro y velocímetro">
     <path d="M80 270A220 220 0 0 1 520 270" pathLength="100" fill="none" stroke="#1d2a38" stroke-width="22"/>
-    <path d="M80 270A220 220 0 0 1 520 270" pathLength="100" fill="none" stroke="#ff5252" stroke-width="22" stroke-dasharray="0 85 15 100"/>
+    <path id="redz" d="M80 270A220 220 0 0 1 520 270" pathLength="100" fill="none" stroke="#ff5252" stroke-width="22" stroke-dasharray="0 85 15 100"/>
     <path id="arc" d="M80 270A220 220 0 0 1 520 270" pathLength="100" fill="none" stroke="#3aa0ff" stroke-width="22" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 8px #3aa0ff88)"/>
     <g id="ticks" fill="#93a3b3" font-family="Saira Semi Condensed,sans-serif" font-size="20" text-anchor="middle"></g>
     <text id="spd" x="300" y="222" fill="#e6edf4" font-family="Saira Semi Condensed,sans-serif" font-weight="700" font-size="104" text-anchor="middle">0</text>
@@ -143,7 +168,7 @@ pre,.scroll{overflow-x:auto}
 </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="band" style="padding-top:0" id="mezcla">
 <div class="wrap two">
  <div class="ch">
   <h2 class="sec">Ajustes de combustible</h2>
@@ -169,14 +194,14 @@ pre,.scroll{overflow-x:auto}
  </div>
  <div>
   <h2 class="sec">Viaje</h2>
-  <p class="lead">Calculado con el flujo de aire (MAF) y la velocidad.</p>
+  <p class="lead" id="tripLead">Calculado con el flujo de aire (MAF) y la velocidad.</p>
   <div class="trip">
    <div><span>Distancia</span><b id="tKm">0.0 km</b></div>
    <div><span>Combustible</span><b id="tL">0.00 L</b></div>
    <div><span>Promedio</span><b id="tAvg">–</b></div>
    <div><span>Tiempo</span><b id="tT">0:00</b></div>
   </div>
-  <p class="note">Referencia EPA para el Civic 1.8 automático: unos 12 km/L en ciudad y 16.5 km/L en carretera.</p>
+  <p class="note" id="tripRef">Referencia EPA para el Civic 1.8 automático: unos 12 km/L en ciudad y 16.5 km/L en carretera.</p>
   <div class="ctrl"><button id="tRst" type="button">Reiniciar viaje</button></div>
  </div>
 </div>
@@ -576,80 +601,110 @@ void loop() {
 </div>
 </section>
 
+<footer class="foot">© 2026 Claudia Isabel Figueroa. Todos los derechos reservados.</footer>
+
 <script>
 {
 const $=i=>document.getElementById(i),fin=Number.isFinite,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SC=[['normal','Todo normal'],['vacio','Fuga de vacío'],['termo','Termostato abierto'],['alt','Alternador débil'],['cat','Catalizador gastado']];
+/* ---------- perfil del carro ---------- */
+const PRE={
+ civic12:{n:'Honda Civic 2012 · 1.8L (R18)',marca:'Honda',modelo:'Civic',anio:2012,L:1.8,comb:'gas',o2:'ancha',T:90,red:6800,ciu:12,car:16.5,ref:'Referencia EPA para el Civic 1.8 automático: unos 12 km/L en ciudad y 16.5 km/L en carretera.'},
+ gas:{n:'Otro carro de gasolina',marca:'',modelo:'',anio:'',L:1.6,comb:'gas',o2:'estrecha',T:90,red:6500,ciu:'',car:''},
+ diesel:{n:'Otro carro diésel',marca:'',modelo:'',anio:'',L:2.5,comb:'diesel',o2:'ancha',T:90,red:4500,ciu:'',car:''}
+};
+const loadCar=()=>{try{const c=JSON.parse(localStorage.getItem('obd-carro'));if(c&&c.L)return c}catch{}return {pre:'civic12',...PRE.civic12}};
+let car=loadCar();
+const isCivic=()=>car.pre==='civic12'&&car.marca==='Honda'&&/civic/i.test(car.modelo);
+const dies=()=>car.comb==='diesel';
+const narrow=()=>!dies()&&car.o2==='estrecha';
+const carName=()=>[car.marca,car.modelo,car.anio].filter(Boolean).join(' ')||PRE[car.pre]?.n||'Tu carro';
 const N=240,DT=.25;
 let st={sc:'normal',csv:''},mode='sim',t=0,run=true,hist=[],trip,ltftS=2.5,idleMaf=NaN,clearedAt=-999,rows=null,ri=0,live=null,liveD={},liveCodes=[],clrArm=false;
 const rnd=()=>Math.random()-.5;
-function reset(){t=0;hist=[];trip={km:0,l:0,s:0};ltftS=2.5;idleMaf=NaN;clearedAt=-999;$('msg').textContent=''}
+function reset(){t=0;hist=[];trip={km:0,l:0,s:0};ltftS=2.5;idleMaf=NaN;clearedAt=-999;$('msg').textContent='';for(const k in since)delete since[k]}
 function setSrc(){
- $('src').textContent=mode==='live'?'Fuente: adaptador OBD-II en vivo.':mode==='csv'?'Fuente: tu registro CSV pegado.':'Fuente: simulación del motor R18 (1.8L), 4 lecturas por segundo.';
+ $('src').textContent=mode==='live'?'Fuente: adaptador OBD-II en vivo.':mode==='csv'?'Fuente: tu registro CSV pegado.':'Fuente: simulación '+(isCivic()?'del motor R18 (1.8L)':`de un motor ${dies()?'diésel':'de gasolina'} de ${car.L} L`)+', 4 lecturas por segundo.';
  $('sub').textContent=mode==='live'?'Panel OBD-II · conectado al carro':mode==='csv'?'Panel OBD-II · reproduciendo tu registro':'Panel OBD-II · datos simulados mientras no hay adaptador conectado';
 }
 
-/* ---------- simulación del R18 ---------- */
+/* ---------- simulación (se adapta al perfil) ---------- */
 function sim(){
- const s=st.sc;
+ const s=st.sc,D=dies(),red=car.red||6500;
  let sp=50*Math.sin(t/12)+28+8*Math.sin(t/2.7);if(sp<4)sp=0;
  const prev=hist.length&&fin(hist.at(-1).speed)?hist.at(-1).speed:0,acc=Math.max(0,(sp-prev)/DT);
  const g=sp<20?0:sp<38?1:sp<55?2:sp<75?3:4,idle=sp===0;
- const rpm=idle?720+Math.random()*30:Math.min(6200,Math.max(1150,sp*[125,72,50,37,28][g])+acc*35);
+ const rpm=idle?(D?780:720)+Math.random()*30:Math.min(red-500,Math.max(D?1000:1150,sp*[125,72,50,37,28][g]*(D?.8:1))+acc*35);
  const load=Math.min(1,.15+acc/15+sp/400);
- let maf=1+rpm/1000*(.9+load*5);
+ let maf=(1+rpm/1000*(.9+load*5))*(car.L||1.8)/1.8;
  if(s==='vacio')maf*=idle?.74:.94;
- const tgt=s==='termo'?72-sp*.06:90+2*Math.sin(t/7);
+ const T=car.T||90,tgt=s==='termo'?T-18-sp*.06:T+2*Math.sin(t/7);
  const coolant=25+(tgt-25)*(1-Math.exp(-t/14));
  ltftS+=((s==='vacio'?(idle?18:9):2.5)-ltftS)*.08;
+ const volt=s==='alt'?12.75-load*.4+rnd()*.06:(idle?13.95:14.25)+rnd()*.06;
+ if(D)return {rpm,speed:sp,coolant,stft:NaN,ltft:NaN,lambda:NaN,o2up:NaN,o2down:NaN,volt,maf,fuel:(idle?.8:.8+load*8)*(car.L||2.5)/2.5};
+ const N=narrow();
  return {rpm,speed:sp,coolant,stft:rnd()*6+1.5*Math.sin(t*1.3),ltft:ltftS,
-  lambda:1+.016*Math.sin(t*2.4)+rnd()*.008,
+  lambda:N?NaN:1+.016*Math.sin(t*2.4)+rnd()*.008,
+  o2up:N?.45+.38*Math.sign(Math.sin(t*2.4))*Math.min(1,Math.abs(Math.sin(t*2.4))*3)+rnd()*.03:NaN,
   o2down:s==='cat'?.45+.33*Math.sin(t*2.4+.5)+rnd()*.04:.68+rnd()*.03,
-  volt:s==='alt'?12.75-load*.4+rnd()*.06:(idle?13.95:14.25)+rnd()*.06,maf};
+  volt,maf};
 }
-const FIELDS=['rpm','speed','coolant','stft','ltft','lambda','o2down','volt','maf'];
+const FIELDS=['rpm','speed','coolant','stft','ltft','lambda','o2up','o2down','volt','maf','map','iat','fuel'];
 const pick=r=>Object.fromEntries(FIELDS.map(k=>[k,fin(r[k])?r[k]:NaN]));
 
 /* ---------- evaluación ---------- */
 const std=a=>{const m=avg(a);return Math.sqrt(avg(a.map(y=>(y-m)**2)))};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-function catEff(){const h=hist.slice(-80).filter(x=>fin(x.lambda)&&fin(x.o2down));if(h.length<20)return NaN;const up=std(h.map(x=>x.lambda))*12,dn=std(h.map(x=>x.o2down));return Math.max(0,Math.min(100,100*(1-dn/Math.max(up,.05))))}
+function catEff(){const k=hist.slice(-80).some(x=>fin(x.lambda))?'lambda':'o2up',h=hist.slice(-80).filter(x=>fin(x[k])&&fin(x.o2down));if(h.length<20)return NaN;const up=std(h.map(x=>x[k]))*(k==='lambda'?12:1),dn=std(h.map(x=>x.o2down));return Math.max(0,Math.min(100,100*(1-dn/Math.max(up,.05))))}
 function lamAvg(){const a=hist.slice(-40).map(h=>h.lambda).filter(fin);return a.length?avg(a):NaN}
-const CARDS=[
- {id:'cool',n:'Termostato y refrigerante',u:'°C',min:20,max:120,lo:84,hi:100,d:0,v:d=>d.coolant,
-  e:d=>mode==='sim'&&t<45?['info','Calentando…']:d.coolant<80?['bad','No llega a temperatura de trabajo','Termostato pegado abierto: pieza barata y fácil de cambiar. Revisa también el sensor de temperatura. (Ignóralo si el motor acaba de arrancar.)']:d.coolant>105?['bad','Sobrecalentamiento','Detente, deja enfriar y revisa el nivel de refrigerante y el ventilador.']:d.coolant<84?['watch','Un poco baja','Puede ser el clima frío; si sigue así, revisa el termostato.']:['ok','El termostato regula bien'],
-  p:'Con el motor caliente debe quedarse cerca de 90 °C.'},
+function o2upAvg(){const a=hist.slice(-40).map(h=>h.o2up).filter(fin);return a.length?avg(a):NaN}
+function o2upSw(){const a=hist.slice(-40).map(h=>h.o2up).filter(fin);return a.length>10?std(a):NaN}
+let CARDS=[];
+function makeCards(){
+const T=car.T||90,L=+car.L||1.8,mLo=+(1.1*L).toFixed(1),mHi=+(1.95*L).toFixed(1),D=dies(),NB=narrow();
+CARDS=[
+ {id:'cool',n:'Termostato y refrigerante',u:'°C',min:20,max:Math.max(120,T+25),lo:T-6,hi:T+10,d:0,v:d=>d.coolant,
+  e:d=>mode==='sim'&&t<45?['info','Calentando…']:d.coolant<T-10?['bad','No llega a temperatura de trabajo','Termostato pegado abierto: pieza barata y fácil de cambiar. Revisa también el sensor de temperatura. (Ignóralo si el motor acaba de arrancar.)']:d.coolant>T+15?['bad','Sobrecalentamiento','Detente, deja enfriar y revisa el nivel de refrigerante y el ventilador.']:d.coolant<T-6?['watch','Un poco baja','Puede ser el clima frío; si sigue así, revisa el termostato.']:['ok','El termostato regula bien'],
+  p:`Con el motor caliente debe quedarse cerca de ${T} °C.`},
  {id:'volt',n:'Batería y alternador',u:'V',min:11,max:16,lo:13.6,hi:14.7,d:2,v:d=>d.volt,
   e:d=>d.volt<13.2?['bad','El alternador no está cargando bien','Mide la batería con el motor apagado (debe tener 12.4 V o más). Si está bien, revisa la banda y el alternador.']:d.volt<13.6?['watch','Carga baja','Vigila el voltaje en los próximos días.']:d.volt>14.8?['bad','Sobrecarga','Puede dañar la batería: revisa el regulador del alternador.']:['ok','Carga correcta'],
   p:'Con el motor encendido debe estar entre 13.6 y 14.7 V.'},
- {id:'trim',n:'Ajuste de combustible (largo plazo)',u:'%',min:-25,max:25,lo:-8,hi:8,d:1,v:d=>d.ltft,
+ {id:'trim',g:1,n:'Ajuste de combustible (largo plazo)',u:'%',min:-25,max:25,lo:-8,hi:8,d:1,v:d=>d.ltft,
   e:d=>Math.abs(d.ltft)>12?['bad',d.ltft>0?'Mezcla pobre: entra aire sin medir':'Mezcla rica',d.ltft>0?'Busca fugas de vacío: manguera PCV, mangueras del servofreno y junta del múltiple. Limpia el sensor MAF.':'Revisa inyectores y la presión de combustible.']:Math.abs(d.ltft)>8?['watch','Corrección alta','Algo empieza a desajustar la mezcla.']:['ok','Mezcla en equilibrio'],
   p:'Lo normal es quedarse entre −8 % y +8 %.'},
- {id:'cat',n:'Eficiencia del catalizador',u:'%',min:0,max:100,lo:65,hi:100,d:0,v:()=>catEff(),
+ {id:'cat',g:1,n:'Eficiencia del catalizador',u:'%',min:0,max:100,lo:65,hi:100,d:0,v:()=>catEff(),
   e:()=>hist.length<40?['info','Midiendo…']:catEff()<40?['bad','El catalizador ya no limpia bien','Antes de cambiarlo, descarta fugas de escape y que el sensor O₂ trasero esté bien.']:catEff()<65?['watch','Eficiencia en descenso','Vigílalo; un motor que quema aceite lo desgasta.']:['ok','Funcionando bien'],
   p:'Estimada comparando los dos sensores de oxígeno: mientras más plano el de atrás, mejor.'},
- {id:'af',n:'Sensor A/F (antes del catalizador)',u:'λ',min:.85,max:1.15,lo:.97,hi:1.03,d:3,v:()=>lamAvg(),
+ NB?{id:'af',g:1,n:'Sensor de oxígeno (antes del catalizador)',u:'V',min:0,max:1,lo:.3,hi:.6,d:2,v:()=>o2upAvg(),
+  e:()=>o2upSw()<.12?['watch','Casi no oscila','Un sensor sano sube y baja entre 0.1 y 0.9 V varias veces por segundo. Si queda fijo, puede estar viejo o la mezcla está muy desajustada.']:o2upAvg()<.3?['watch','Tiende a pobre','Mira el ajuste de largo plazo: si también está alto, busca fugas de vacío.']:o2upAvg()>.6?['watch','Tiende a rico','Revisa inyectores y presión de combustible.']:['ok','Oscila bien alrededor de 0.45 V'],
+  p:'Sensor de voltaje: debe oscilar entre 0.1 y 0.9 V; el promedio ronda 0.45 V.'}:
+ {id:'af',g:1,n:'Sensor A/F (antes del catalizador)',u:'λ',min:.85,max:1.15,lo:.97,hi:1.03,d:3,v:()=>lamAvg(),
   e:()=>Math.abs(lamAvg()-1)>.05?['watch','Mezcla fuera de 1.0','Si persiste, el sensor A/F puede estar envejecido.']:['ok','Lee cerca de λ = 1.0'],
-  p:'Este motor usa un sensor de banda ancha; 1.0 es la mezcla ideal.'},
- {id:'maf',n:'Flujo de aire (MAF) en ralentí',u:'g/s',min:1,max:5,lo:2,hi:3.5,d:2,v:()=>idleMaf,
-  e:()=>idleMaf<2?['watch','Lectura baja','Aire que entra sin pasar por el sensor, o MAF sucio: límpialo con limpiador para MAF.']:idleMaf>3.5?['watch','Lectura alta','Puede ser carga eléctrica o un sensor descalibrado.']:['ok','Normal para un 1.8L'],
-  p:'En ralentí y caliente, un R18 marca unos 2 a 3.5 g/s.'}
-];
-const DTC={P0171:['Sistema demasiado pobre (banco 1)','En el R18 suele ser una fuga de vacío (manguera PCV, junta del múltiple), un MAF sucio o baja presión de combustible.',()=>ltftS>12],
- P0128:['Refrigerante por debajo de la temperatura del termostato','Termostato pegado abierto, muy común en Civics de esta generación. A veces el sensor de temperatura.',()=>st.sc==='termo'&&t>60],
- P0420:['Eficiencia del catalizador bajo el umbral (banco 1)','Revisa fugas de escape y el sensor O₂ trasero antes de cambiar el catalizador.',()=>hist.length>=80&&catEff()<40]};
+  p:'Sensor de banda ancha; 1.0 es la mezcla ideal.'},
+ {id:'maf',n:'Flujo de aire (MAF) en ralentí',u:'g/s',min:+(.5*L).toFixed(1),max:+(2.8*L).toFixed(1),lo:mLo,hi:mHi,d:2,v:()=>idleMaf,
+  e:()=>D?['ok','Lectura registrada']:idleMaf<mLo?['watch','Lectura baja','Aire que entra sin pasar por el sensor, o MAF sucio: límpialo con limpiador para MAF.']:idleMaf>mHi?['watch','Lectura alta','Puede ser carga eléctrica o un sensor descalibrado.']:['ok',`Normal para un ${L} L`],
+  p:D?'En diésel el aire en ralentí varía mucho con el turbo y la válvula EGR; sirve para comparar día con día.':isCivic()?'En ralentí y caliente, un R18 marca unos 2 a 3.5 g/s.':`En ralentí y caliente, un motor de ${L} L suele marcar unos ${mLo} a ${mHi} g/s.`}
+].filter(c=>!(D&&c.g));
+$('cards').innerHTML=CARDS.map(c=>`<div class="card info" id="c_${c.id}"><h3>${c.n}</h3><div class="num"><span>–</span><small>${c.u}</small></div><div class="st">–</div><div class="bar"><div class="z" style="left:${(c.lo-c.min)/(c.max-c.min)*100}%;width:${(c.hi-c.lo)/(c.max-c.min)*100}%"></div><div class="m"></div></div><p>${c.p}</p></div>`).join('');
+}
+const DTC={P0171:['Sistema demasiado pobre (banco 1)','Suele ser una fuga de vacío (manguera PCV, junta del múltiple), un sensor MAF sucio o baja presión de combustible.',()=>!dies()&&ltftS>12,'En el R18 del Civic, revisa primero la manguera PCV.'],
+ P0128:['Refrigerante por debajo de la temperatura del termostato','Termostato pegado abierto. A veces es el sensor de temperatura.',()=>st.sc==='termo'&&t>60,'Es muy común en los Civic de esta generación.'],
+ P0420:['Eficiencia del catalizador bajo el umbral (banco 1)','Revisa fugas de escape y el sensor O₂ trasero antes de cambiar el catalizador.',()=>!dies()&&hist.length>=80&&catEff()<40]};
 const since={};
 function codes(){
  if(mode==='live')return liveCodes;
  if(mode==='csv')return [];
  return Object.keys(DTC).filter(k=>{if(!DTC[k][2]()){delete since[k];return false}since[k]??=t;return t-Math.max(since[k],clearedAt)>12});
 }
-const dtcText=k=>DTC[k]?DTC[k].slice(0,2):['Código '+k,'Búscalo en el manual de servicio o pregúntame qué significa en tu Civic.'];
+const dtcText=k=>DTC[k]?[DTC[k][0],DTC[k][1]+(isCivic()&&DTC[k][3]?' '+DTC[k][3]:'')]:['Código '+k,`Búscalo en el manual de servicio de tu ${carName()}.`];
 
 /* ---------- motor: dibujo ---------- */
-$('chips').innerHTML=SC.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="false">${n}</button>`).join('');
-$('ticks').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>{const a=Math.PI-i/8*Math.PI;return `<text x="${(300+178*Math.cos(a)).toFixed(1)}" y="${(277-178*Math.sin(a)).toFixed(1)}">${i}</text>`}).join('');
-$('cards').innerHTML=CARDS.map(c=>`<div class="card info" id="c_${c.id}"><h3>${c.n}</h3><div class="num"><span>–</span><small>${c.u}</small></div><div class="st">–</div><div class="bar"><div class="z" style="left:${(c.lo-c.min)/(c.max-c.min)*100}%;width:${(c.hi-c.lo)/(c.max-c.min)*100}%"></div><div class="m"></div></div><p>${c.p}</p></div>`).join('');
+const drawChips=()=>{$('chips').innerHTML=SC.filter(([k])=>!(dies()&&(k==='vacio'||k==='cat'))).map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="false">${n}</button>`).join('')};
+let RMAX=8000;
+function drawGauge(){RMAX=Math.ceil(((car.red||6500)+800)/1000)*1000;const k=RMAX/1000,r=Math.min(100,(car.red||6500)/RMAX*100);
+ $('ticks').innerHTML=Array.from({length:k+1},(_,i)=>{const a=Math.PI-i/k*Math.PI;return `<text x="${(300+178*Math.cos(a)).toFixed(1)}" y="${(277-178*Math.sin(a)).toFixed(1)}">${i}</text>`}).join('');
+ $('redz').setAttribute('stroke-dasharray',`0 ${r.toFixed(1)} ${(100-r).toFixed(1)} 100`)}
 function chips(){document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',String(mode==='sim'&&b.dataset.k===st.sc)))}
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function line(vals,w,y0,y1,lo,hi){let p='',pen=false;const n=vals.length;vals.forEach((v,i)=>{if(!fin(v)){pen=false;return}p+=`${pen?'L':'M'}${((i+N-n)/(N-1)*w).toFixed(1)} ${(y1-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(y1-y0)).toFixed(1)}`;pen=true});return p}
@@ -668,16 +723,18 @@ function drawTrim(){
 function drawO2(){
  const s=$('gO2'),w=s.clientWidth;if(!w)return;
  const b=css('--blue'),m=css('--mut'),k=css('--warn'),ln=css('--line'),ce=catEff(),bad=fin(ce)&&ce<65&&hist.length>=40;
- s.innerHTML=`<text x="2" y="16" fill="${m}" font-size="13">Antes del catalizador (λ)</text><line x1="0" x2="${w}" y1="108" y2="108" stroke="${ln}"/>
+ s.innerHTML=`<text x="2" y="16" fill="${m}" font-size="13">Antes del catalizador (${hist.some(x=>fin(x.lambda))?'λ':'V'})</text><line x1="0" x2="${w}" y1="108" y2="108" stroke="${ln}"/>
  <text x="2" y="128" fill="${m}" font-size="13">Después del catalizador (V)</text>
- <path d="${line(hist.map(x=>x.lambda),w,24,100,.95,1.05)}" fill="none" stroke="${b}" stroke-width="2.4"/>
+ <path d="${hist.some(x=>fin(x.lambda))?line(hist.map(x=>x.lambda),w,24,100,.95,1.05):line(hist.map(x=>x.o2up),w,24,100,0,1)}" fill="none" stroke="${b}" stroke-width="2.4"/>
  <path d="${line(hist.map(x=>x.o2down),w,136,214,0,1)}" fill="none" stroke="${bad?k:b}" stroke-width="2.4"/>`;
 }
 const fmtT=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
-const lphOf=d=>d.maf*3600/(14.7*745);
+const lphOf=d=>fin(d.fuel)?d.fuel:dies()?NaN:d.maf*3600/(14.7*745);
+/* sin sensor MAF: se estima el aire con presión del múltiple (MAP), RPM y temperatura de admisión */
+const mafFromMap=d=>fin(d.map)&&fin(d.rpm)&&fin(d.iat)?d.map*(+car.L||1.8)*d.rpm/120*.85*28.97/(8.314*(d.iat+273.15)):NaN;
 function render(d){
  const lph=lphOf(d),kml=fin(lph)&&d.speed>3?d.speed/lph:NaN;
- $('arc').setAttribute('stroke-dasharray',`${fin(d.rpm)?Math.min(100,d.rpm/80):0} 100`);
+ $('arc').setAttribute('stroke-dasharray',`${fin(d.rpm)?Math.min(100,d.rpm/RMAX*100):0} 100`);
  $('spd').textContent=fin(d.speed)?Math.round(d.speed):'–';$('rpmt').textContent=fin(d.rpm)?Math.round(d.rpm/10)*10+' rpm':'– rpm';
  $('rCool').textContent=fin(d.coolant)?Math.round(d.coolant)+' °C':'–';$('rVolt').textContent=fin(d.volt)?d.volt.toFixed(1)+' V':'–';
  $('rKml').textContent=fin(kml)?Math.min(kml,99).toFixed(1)+' km/L':fin(lph)?lph.toFixed(1)+' L/h':'–';
@@ -704,9 +761,10 @@ function render(d){
 function tick(){
  if(run){
   t+=DT;const d=mode==='sim'?sim():mode==='csv'?pick(rows[ri++%rows.length]):pick(liveD);
+  if(!fin(d.maf)&&!dies())d.maf=mafFromMap(d);
   hist.push(d);if(hist.length>N)hist.shift();
-  if(d.speed<3&&d.coolant>80&&fin(d.maf))idleMaf=fin(idleMaf)?idleMaf+(d.maf-idleMaf)*.2:d.maf;
-  if(fin(d.speed))trip.km+=d.speed/3600*DT;if(fin(d.maf))trip.l+=lphOf(d)/3600*DT;trip.s+=DT;
+  if(d.speed<3&&d.coolant>(car.T||90)-10&&fin(d.maf))idleMaf=fin(idleMaf)?idleMaf+(d.maf-idleMaf)*.2:d.maf;
+  if(fin(d.speed))trip.km+=d.speed/3600*DT;{const l=lphOf(d);if(fin(l))trip.l+=l/3600*DT}trip.s+=DT;
   render(d);
  }
  parkTick();
@@ -720,7 +778,30 @@ function btErr(e){
  return 'No se pudo conectar: '+(e&&e.message||e);
 }
 const OBD_SVCS=['0000fff0-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000ae30-0000-1000-8000-00805f9b34fb','000018f0-0000-1000-8000-00805f9b34fb'];
-const PIDS=[['010C','rpm',(a,b)=>(a*256+b)/4],['010D','speed',a=>a],['0105','coolant',a=>a-40],['0106','stft',a=>(a-128)*100/128],['0107','ltft',a=>(a-128)*100/128],['0110','maf',(a,b)=>(a*256+b)/100],['0142','volt',(a,b)=>(a*256+b)/1000],['0134','lambda',(a,b)=>(a*256+b)*2/65536],['0115','o2down',a=>a/200]];
+const PIDS=[['010C','rpm',(a,b)=>(a*256+b)/4],['010D','speed',a=>a],['0105','coolant',a=>a-40],['0106','stft',a=>(a-128)*100/128],['0107','ltft',a=>(a-128)*100/128],['0110','maf',(a,b)=>(a*256+b)/100],['010B','map',a=>a],['010F','iat',a=>a-40],['015E','fuel',(a,b)=>(a*256+b)/20],['0142','volt',(a,b)=>(a*256+b)/1000],['0134','lambda',(a,b)=>(a*256+b)*2/65536],['0114','o2up',a=>a/200],['0115','o2down',a=>a/200]];
+let supp=null;
+async function readSupport(){
+ const s=new Set();let any=false;
+ for(const base of [0,0x20,0x40]){
+  const cmd='01'+base.toString(16).padStart(2,'0').toUpperCase(),b=bytes(await live.send(cmd),cmd);
+  if(!b||b.length<4)break;any=true;
+  for(let i=0;i<32;i++)if(b[i>>3]&(0x80>>(i&7)))s.add(base+i+1);
+  if(!(b[3]&1))break;
+ }
+ supp=any?s:null;
+}
+const WMI=[['JHM','Honda'],['1HG','Honda'],['2HG','Honda'],['SHH','Honda'],['19X','Honda'],['MRH','Honda'],['JT','Toyota'],['4T','Toyota'],['5T','Toyota'],['MR0','Toyota'],['JN','Nissan'],['1N','Nissan'],['3N','Nissan'],['KMH','Hyundai'],['5NP','Hyundai'],['KNA','Kia'],['KND','Kia'],['5XY','Kia'],['JM','Mazda'],['JA','Mitsubishi'],['MMB','Mitsubishi'],['JS','Suzuki'],['JF','Subaru'],['1G','General Motors'],['2G','General Motors'],['3G','General Motors'],['1F','Ford'],['2F','Ford'],['3F','Ford'],['WVW','Volkswagen'],['3VW','Volkswagen'],['9BW','Volkswagen'],['WBA','BMW'],['WDD','Mercedes-Benz'],['WDB','Mercedes-Benz'],['VF1','Renault'],['93Y','Renault'],['MAJ','Ford'],['LSV','Volkswagen']];
+function vinInfo(v){
+ const m=WMI.find(([p])=>v.startsWith(p)),c=v[9],Y='ABCDEFGHJKLMNPRSTVWXY123456789',i=Y.indexOf(c);
+ let anio=null;if(i>=0){anio=1980+i;const now=new Date().getFullYear()+1;while(anio+30<=now)anio+=30}
+ return {marca:m?m[1]:'',anio};
+}
+async function readVin(){
+ const r=(await live.send('0902')).toUpperCase().replace(/[\r\n]/g,' ').replace(/\b[0-9A-F]:/g,' ').replace(/\s/g,''),i=r.indexOf('4902');
+ if(i<0)return '';
+ const ch=(r.slice(i+4).match(/[0-9A-F]{2}/g)||[]).map(x=>String.fromCharCode(parseInt(x,16))).join('').replace(/[^A-HJ-NPR-Z0-9]/g,'');
+ return ch.length>=17?ch.slice(-17):'';
+}
 function bytes(r,cmd){const s=r.replace(/\s/g,'').toUpperCase(),i=s.indexOf('4'+cmd.slice(1));if(i<0)return null;return (s.slice(i+4).match(/[0-9A-F]{2}/g)||[]).map(x=>parseInt(x,16))}
 async function readDtc(){
  const s=(await live.send('03')).replace(/\s/g,'').toUpperCase(),i=s.indexOf('43');
@@ -735,6 +816,8 @@ async function poll(){
   if(n%20===0){skip={};try{await readDtc()}catch{}}
   for(const [c,k,f] of PIDS){
    if(!live)return;if((skip[c]||0)>=3)continue;
+   if(supp&&!supp.has(parseInt(c.slice(2),16))){liveD[k]=NaN;continue}
+   if(k==='o2up'&&fin(liveD.lambda))continue;
    const b=bytes(await live.send(c),c);
    if(b&&b.length>=f.length){liveD[k]=f(...b);skip[c]=0}else{skip[c]=(skip[c]||0)+1;if(skip[c]>=3)liveD[k]=NaN}
   }
@@ -760,6 +843,8 @@ async function connectObd(){
   live={dev,send};liveD={};liveCodes=[];mode='live';reset();chips();setSrc();
   dev.addEventListener('gattserverdisconnected',()=>{live=null;mode='sim';reset();chips();setSrc();$('obd').textContent='Conectar adaptador OBD';$('obdMsg').textContent='Adaptador desconectado. Volví a la simulación.'});
   $('obd').textContent='Desconectar adaptador';$('obdMsg').textContent='Conectado. Leyendo el motor…';
+  try{await readSupport()}catch{}
+  try{const v=await readVin();if(v){const vi=vinInfo(v);$('obdMsg').innerHTML=esc(`Conectado. El carro reporta el VIN ${v}`+(vi.marca||vi.anio?` (${[vi.marca,vi.anio].filter(Boolean).join(', ')}).`:'.'))+((vi.marca&&vi.marca!==car.marca)||(vi.anio&&+car.anio!==vi.anio)?' <button type="button" id="useVin">Usar estos datos</button>':'');const u=$('useVin');if(u)u.onclick=()=>{if(vi.marca)car.marca=vi.marca;if(vi.anio)car.anio=vi.anio;if(car.pre==='civic12'&&vi.marca!=='Honda')car.pre='gas';saveCar();u.remove();$('carBox').open=true}}}catch{}
   poll();
  }catch(e){$('obdMsg').textContent=btErr(e)}
 }
@@ -825,6 +910,32 @@ $('wire').tBodies[0].innerHTML=WIRE.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join
 
 /* ---------- controles ---------- */
 function toSim(){if(live)live.dev.gatt.disconnect();mode='sim';rows=null;reset();chips();setSrc()}
+function applyCar(){
+ const D=dies();
+ $('carT').textContent=(car.modelo?[car.modelo,car.anio].filter(Boolean).join(' '):carName())+` · ${car.L}L`+(D?' diésel':'');
+ $('carS').textContent=carName();
+ $('fO2').closest('label').classList.toggle('na',D);
+ $('mezcla').classList.toggle('na',D);
+ if(D&&(st.sc==='vacio'||st.sc==='cat'))st.sc='normal';
+ drawChips();chips();drawGauge();makeCards();setSrc();
+ $('tripLead').textContent=D?'En diésel se calcula solo si el carro reporta el consumo de combustible; si no, queda en blanco.':'Calculado con el flujo de aire (MAF), o con la presión del múltiple si el carro no tiene MAF, y la velocidad.';
+ $('tripRef').textContent=car.ref&&isCivic()?car.ref:car.ciu&&car.car?`Referencia que guardaste para tu ${carName()}: ${car.ciu} km/L en ciudad y ${car.car} km/L en carretera.`:'Escribe en «Tu carro» el consumo de referencia de tu modelo para compararlo con tu viaje.';
+ document.title=`Panel OBD-II · ${carName()}`;
+}
+function fillForm(){
+ $('fPre').value=car.pre in PRE?car.pre:'gas';
+ for(const [id,k] of [['fMarca','marca'],['fModelo','modelo'],['fAnio','anio'],['fL','L'],['fComb','comb'],['fO2','o2'],['fT','T'],['fRed','red'],['fCiu','ciu'],['fCar','car']])$(id).value=car[k]??'';
+ $('fO2').closest('label').classList.toggle('na',car.comb==='diesel');
+}
+function saveCar(){try{localStorage.setItem('obd-carro',JSON.stringify(car))}catch{}fillForm();applyCar();if(mode==='sim')reset()}
+$('fPre').innerHTML=Object.entries(PRE).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');
+$('fPre').addEventListener('change',()=>{car={pre:$('fPre').value,...PRE[$('fPre').value]};fillForm()});
+$('fComb').addEventListener('change',()=>{$('fO2').closest('label').classList.toggle('na',$('fComb').value==='diesel');if(!$('fRed').value||$('fRed').value==='6500'||$('fRed').value==='4500')$('fRed').value=$('fComb').value==='diesel'?4500:6500});
+$('carF').addEventListener('submit',e=>{e.preventDefault();
+ const num=(id,lo,hi,def)=>{const v=parseFloat($(id).value);return fin(v)&&v>=lo&&v<=hi?v:def};
+ const pre=$('fPre').value,base=PRE[pre]||PRE.gas;
+ car={pre,marca:$('fMarca').value.trim().slice(0,30),modelo:$('fModelo').value.trim().slice(0,30),anio:num('fAnio',1990,2035,''),L:num('fL',.6,8,base.L),comb:$('fComb').value,o2:$('fO2').value,T:num('fT',70,115,90),red:num('fRed',3000,9000,$('fComb').value==='diesel'?4500:6500),ciu:num('fCiu',1,60,''),car:num('fCar',1,60,''),ref:pre==='civic12'?PRE.civic12.ref:''};
+ saveCar();$('carBox').open=false});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.sc=b.dataset.k;toSim()});
 $('pause').addEventListener('click',()=>{run=!run;$('pause').textContent=run?'Pausar':'Continuar'});
 $('restart').addEventListener('click',reset);
@@ -839,7 +950,7 @@ $('clr').addEventListener('click',async()=>{
   clrArm=false;await live.send('04');await readDtc();$('msg').textContent='Códigos borrados en el carro. Si la causa sigue, volverán.';return}
  const had=codes().length;clearedAt=t;$('msg').textContent=had?'Códigos borrados (simulado). Si la causa sigue, volverán a aparecer en unos segundos.':'No había códigos que borrar.'});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent='Copiado'}catch{b.textContent='Selecciónalo y copia'}setTimeout(()=>b.textContent='Copiar',2000)}));
-const KEYS={rpm:['rpm'],speed:['speed','velocidad','vss'],coolant:['coolant','refrigerante','ect'],stft:['stft','short term'],ltft:['ltft','long term'],volt:['volt','batter'],lambda:['lambda','equivalence'],o2down:['o2','sensor 2'],maf:['maf','air flow']};
+const KEYS={rpm:['rpm'],speed:['speed','velocidad','vss'],coolant:['coolant','refrigerante','ect'],stft:['stft','short term'],ltft:['ltft','long term'],volt:['volt','batter'],lambda:['lambda','equivalence'],o2down:['o2','sensor 2'],maf:['maf','air flow'],map:['map','manifold','múltiple'],iat:['iat','intake air temp','admisión'],fuel:['fuel rate','consumo l/h']};
 function parse(txt){
  const ls=txt.trim().split(/\r?\n/).filter(Boolean);if(ls.length<2)return null;
  const sep=ls[0].split(';').length>ls[0].split(',').length?';':',';
@@ -854,7 +965,7 @@ $('useCsv').addEventListener('click',()=>{const r=parse($('csv').value);if(!r||!
 $('useSim').addEventListener('click',()=>{toSim();$('csvMsg').textContent=''});
 $('csv').addEventListener('input',()=>{st.csv=$('csv').value});
 
-const start=d=>{if(d&&d.sc)st.sc=d.sc;if(d&&d.csv){st.csv=d.csv;$('csv').value=d.csv}reset();chips();setSrc();drawPark();setInterval(tick,DT*1000);tick()};
+const start=d=>{if(d&&d.sc)st.sc=d.sc;if(d&&d.csv){st.csv=d.csv;$('csv').value=d.csv}fillForm();applyCar();reset();chips();setSrc();drawPark();setInterval(tick,DT*1000);tick()};
 window.claude?.hot?.snapshot(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 const ro=new ResizeObserver(()=>{drawTrim();drawO2()});ro.observe($('gTrim'));
