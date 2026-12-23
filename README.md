@@ -1,6 +1,6 @@
 # Panel OBD-II para cualquier carro
 
-Panel de diagnóstico para cualquier carro de gasolina o diésel con conector OBD-II, y sensores de reversa con ESP32. Empezó para un Honda Civic 2012 1.8L (motor R18), que sigue como perfil listo.
+Panel de diagnóstico para cualquier carro de gasolina o diésel con conector OBD-II, y sensores de reversa con ESP32. Trae perfiles listos para el Honda Civic 2012 1.8L, Toyota Corolla, Yaris, Hilux, Honda CR-V, Nissan Sentra, Frontier, Hyundai Accent, Kia Rio y Mitsubishi L200, y deja escribir cualquier otro.
 
 - **Tu carro:** marca, modelo, año, motor, combustible, tipo de sensor de oxígeno, temperatura normal, corte de RPM y consumo de referencia. Se guarda en el navegador y ajusta el tacómetro, los rangos sanos, la simulación y los consejos.
 - **Al conectar:** lee el VIN (marca y año) y qué sensores reporta el carro, y oculta lo que no aplica. Sin sensor MAF, estima el aire con la presión del múltiple; si el carro reporta el consumo de combustible, lo usa directo. En diésel oculta mezcla, sensores de oxígeno y catalizador.

@@ -110,10 +110,10 @@ pre,.scroll{overflow-x:auto}
 <section class="band dark" id="motor">
 <div class="wrap">
  <div class="top">
-  <div><h1 id="carT">Civic 2012 · 1.8L</h1><p id="sub">Panel OBD-II · datos simulados mientras no hay adaptador conectado</p>
-   <details class="car" id="carBox"><summary><span>Tu carro:&nbsp;<b id="carS">Honda Civic 2012</b>&nbsp;· cambiar</span></summary>
+  <div><h1 id="carT">Panel OBD-II</h1><p id="sub">Para cualquier carro con conector OBD-II · datos simulados mientras no hay adaptador conectado</p>
+   <details class="car" id="carBox"><summary><span>Tu carro:&nbsp;<b id="carS">Honda Civic 2012</b>&nbsp;· elegir otro</span></summary>
     <form id="carF">
-     <label class="full">Empezar desde<select id="fPre"></select></label>
+     <label class="full">Marca y modelo<select id="fPre"></select></label>
      <label>Marca<input id="fMarca" autocomplete="off"></label>
      <label>Modelo<input id="fModelo" autocomplete="off"></label>
      <label>Año<input id="fAnio" type="number" min="1996" max="2035" inputmode="numeric"></label>
@@ -125,7 +125,7 @@ pre,.scroll{overflow-x:auto}
      <label>Consumo en ciudad (km/L)<input id="fCiu" type="number" min="1" max="60" step="0.1" inputmode="decimal" placeholder="opcional"></label>
      <label>Consumo en carretera (km/L)<input id="fCar" type="number" min="1" max="60" step="0.1" inputmode="decimal" placeholder="opcional"></label>
      <div class="ctrl full"><button type="submit" class="pri">Guardar mi carro</button></div>
-     <p class="note full">Sirve para cualquier carro con conector OBD-II (casi todos desde 1996 en EE. UU. y la mayoría de los que llegan a Honduras). Al conectar el adaptador, el panel lee el VIN y qué sensores tiene el carro, y oculta lo que no aplica.</p>
+     <p class="note full">Los modelos de la lista traen valores típicos; ajusta año, motor y consumo a tu carro. Sirve para cualquier carro con conector OBD-II (casi todos desde 1996 en EE. UU. y la mayoría de los que llegan a Honduras). Al conectar el adaptador, el panel lee el VIN y qué sensores tiene el carro, y oculta lo que no aplica.</p>
     </form>
    </details>
    <nav class="nav"><a href="#motor">Motor</a><a href="#reversa">Sensores de reversa</a><a href="#proyecto">Proyecto de electrónica</a><a href="#simulador">Simulador OBD</a><a href="#en-vivo">Conexión en vivo</a></nav></div>
@@ -316,7 +316,7 @@ void loop() {
 <section class="band alt" id="simulador">
 <div class="wrap">
  <h2 class="sec">Simulador del adaptador OBD con ESP32</h2>
- <p class="lead">Un ESP32 se hace pasar por un adaptador ELM327 Bluetooth LE y responde como un Civic 1.8L. Sirve para probar este panel, o apps como Car Scanner, sin salir de casa.</p>
+ <p class="lead">Un ESP32 se hace pasar por un adaptador ELM327 Bluetooth LE y responde como un carro de gasolina (con los datos del Civic 1.8L). Sirve para probar este panel, o apps como Car Scanner, sin salir de casa.</p>
  <ol class="steps">
   <li><b>Solo necesitas el ESP32</b><span>El mismo de los sensores de reversa. Sin cables extra: usa el botón BOOT y el LED azul de la placa.</span></li>
   <li><b>Sube el programa</b><span>Arduino IDE, placa “ESP32 Dev Module”. Abre el Monitor Serie a 115200 para ver cada comando y su respuesta.</span></li>
@@ -610,9 +610,19 @@ const SC=[['normal','Todo normal'],['vacio','Fuga de vacío'],['termo','Termosta
 /* ---------- perfil del carro ---------- */
 const PRE={
  civic12:{n:'Honda Civic 2012 · 1.8L (R18)',marca:'Honda',modelo:'Civic',anio:2012,L:1.8,comb:'gas',o2:'ancha',T:90,red:6800,ciu:12,car:16.5,ref:'Referencia EPA para el Civic 1.8 automático: unos 12 km/L en ciudad y 16.5 km/L en carretera.'},
- gas:{n:'Otro carro de gasolina',marca:'',modelo:'',anio:'',L:1.6,comb:'gas',o2:'estrecha',T:90,red:6500,ciu:'',car:''},
- diesel:{n:'Otro carro diésel',marca:'',modelo:'',anio:'',L:2.5,comb:'diesel',o2:'ancha',T:90,red:4500,ciu:'',car:''}
+ corolla:{n:'Toyota Corolla · 1.8L gasolina',marca:'Toyota',modelo:'Corolla',anio:'',L:1.8,comb:'gas',o2:'ancha',T:90,red:6400,ciu:'',car:''},
+ yaris:{n:'Toyota Yaris · 1.5L gasolina',marca:'Toyota',modelo:'Yaris',anio:'',L:1.5,comb:'gas',o2:'ancha',T:90,red:6400,ciu:'',car:''},
+ hilux:{n:'Toyota Hilux · 2.4L diésel',marca:'Toyota',modelo:'Hilux',anio:'',L:2.4,comb:'diesel',o2:'ancha',T:90,red:4400,ciu:'',car:''},
+ crv:{n:'Honda CR-V · 2.4L gasolina',marca:'Honda',modelo:'CR-V',anio:'',L:2.4,comb:'gas',o2:'ancha',T:90,red:6800,ciu:'',car:''},
+ sentra:{n:'Nissan Sentra · 1.8L gasolina',marca:'Nissan',modelo:'Sentra',anio:'',L:1.8,comb:'gas',o2:'ancha',T:90,red:6500,ciu:'',car:''},
+ frontier:{n:'Nissan Frontier · 2.5L diésel',marca:'Nissan',modelo:'Frontier',anio:'',L:2.5,comb:'diesel',o2:'ancha',T:90,red:4500,ciu:'',car:''},
+ accent:{n:'Hyundai Accent · 1.6L gasolina',marca:'Hyundai',modelo:'Accent',anio:'',L:1.6,comb:'gas',o2:'estrecha',T:90,red:6500,ciu:'',car:''},
+ rio:{n:'Kia Rio · 1.6L gasolina',marca:'Kia',modelo:'Rio',anio:'',L:1.6,comb:'gas',o2:'estrecha',T:90,red:6500,ciu:'',car:''},
+ l200:{n:'Mitsubishi L200 · 2.4L diésel',marca:'Mitsubishi',modelo:'L200',anio:'',L:2.4,comb:'diesel',o2:'ancha',T:90,red:4500,ciu:'',car:''},
+ gas:{n:'Otro carro de gasolina (escribe marca y modelo)',marca:'',modelo:'',anio:'',L:1.6,comb:'gas',o2:'estrecha',T:90,red:6500,ciu:'',car:''},
+  diesel:{n:'Otro carro diésel (escribe marca y modelo)',marca:'',modelo:'',anio:'',L:2.5,comb:'diesel',o2:'ancha',T:90,red:4500,ciu:'',car:''}
 };
+let firstVisit=false;try{firstVisit=!localStorage.getItem('obd-carro')}catch{}
 const loadCar=()=>{try{const c=JSON.parse(localStorage.getItem('obd-carro'));if(c&&c.L)return c}catch{}return {pre:'civic12',...PRE.civic12}};
 let car=loadCar();
 const isCivic=()=>car.pre==='civic12'&&car.marca==='Honda'&&/civic/i.test(car.modelo);
@@ -625,7 +635,7 @@ const rnd=()=>Math.random()-.5;
 function reset(){t=0;hist=[];trip={km:0,l:0,s:0};ltftS=2.5;idleMaf=NaN;clearedAt=-999;$('msg').textContent='';for(const k in since)delete since[k]}
 function setSrc(){
  $('src').textContent=mode==='live'?'Fuente: adaptador OBD-II en vivo.':mode==='csv'?'Fuente: tu registro CSV pegado.':'Fuente: simulación '+(isCivic()?'del motor R18 (1.8L)':`de un motor ${dies()?'diésel':'de gasolina'} de ${car.L} L`)+', 4 lecturas por segundo.';
- $('sub').textContent=mode==='live'?'Panel OBD-II · conectado al carro':mode==='csv'?'Panel OBD-II · reproduciendo tu registro':'Panel OBD-II · datos simulados mientras no hay adaptador conectado';
+ $('sub').textContent=mode==='live'?'Para cualquier carro · conectado al carro':mode==='csv'?'Para cualquier carro · reproduciendo tu registro':'Para cualquier carro con conector OBD-II · datos simulados mientras no hay adaptador conectado';
 }
 
 /* ---------- simulación (se adapta al perfil) ---------- */
@@ -912,15 +922,15 @@ $('wire').tBodies[0].innerHTML=WIRE.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join
 function toSim(){if(live)live.dev.gatt.disconnect();mode='sim';rows=null;reset();chips();setSrc()}
 function applyCar(){
  const D=dies();
- $('carT').textContent=(car.modelo?[car.modelo,car.anio].filter(Boolean).join(' '):carName())+` · ${car.L}L`+(D?' diésel':'');
- $('carS').textContent=carName();
+ $('carT').textContent='Panel OBD-II';
+ $('carS').textContent=carName()+` · ${car.L}L`+(D?' diésel':'');
  $('fO2').closest('label').classList.toggle('na',D);
  $('mezcla').classList.toggle('na',D);
  if(D&&(st.sc==='vacio'||st.sc==='cat'))st.sc='normal';
  drawChips();chips();drawGauge();makeCards();setSrc();
  $('tripLead').textContent=D?'En diésel se calcula solo si el carro reporta el consumo de combustible; si no, queda en blanco.':'Calculado con el flujo de aire (MAF), o con la presión del múltiple si el carro no tiene MAF, y la velocidad.';
  $('tripRef').textContent=car.ref&&isCivic()?car.ref:car.ciu&&car.car?`Referencia que guardaste para tu ${carName()}: ${car.ciu} km/L en ciudad y ${car.car} km/L en carretera.`:'Escribe en «Tu carro» el consumo de referencia de tu modelo para compararlo con tu viaje.';
- document.title=`Panel OBD-II · ${carName()}`;
+ document.title='Panel OBD-II para cualquier carro';
 }
 function fillForm(){
  $('fPre').value=car.pre in PRE?car.pre:'gas';
@@ -965,7 +975,7 @@ $('useCsv').addEventListener('click',()=>{const r=parse($('csv').value);if(!r||!
 $('useSim').addEventListener('click',()=>{toSim();$('csvMsg').textContent=''});
 $('csv').addEventListener('input',()=>{st.csv=$('csv').value});
 
-const start=d=>{if(d&&d.sc)st.sc=d.sc;if(d&&d.csv){st.csv=d.csv;$('csv').value=d.csv}fillForm();applyCar();reset();chips();setSrc();drawPark();setInterval(tick,DT*1000);tick()};
+const start=d=>{if(firstVisit)$('carBox').open=true;if(d&&d.sc)st.sc=d.sc;if(d&&d.csv){st.csv=d.csv;$('csv').value=d.csv}fillForm();applyCar();reset();chips();setSrc();drawPark();setInterval(tick,DT*1000);tick()};
 window.claude?.hot?.snapshot(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 const ro=new ResizeObserver(()=>{drawTrim();drawO2()});ro.observe($('gTrim'));
